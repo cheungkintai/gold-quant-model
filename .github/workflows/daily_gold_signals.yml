@@ -1,0 +1,48 @@
+name: Daily Gold Quant Signals ($0/mo)
+
+on:
+  schedule:
+    # 22:30 UTC = 06:30 HKT (Monday–Saturday, right after US close & Saturday CFTC release)
+    - cron: '30 22 * * 1-6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-signals:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run zero-cost Gold Four-Model Signal Engine
+        run: ruby scripts/fetch_and_compute.rb
+
+      - name: Send Telegram Daily Summary (Optional)
+        if: env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != ''
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          MSG=$(ruby -rjson -e '
+            d = JSON.parse(File.read("data/signals_latest.json"))
+            puts "🟡 黃金四大模型每日訊號 (#{d.dig("meta","as_of_hkt")})"
+            puts "現價 GC=F: $#{d.dig("model3","price")} | 綜合立場: #{d.dig("composite","stance")}"
+            puts "M1 月頻: GLD 12M #{d.dig("model1","gld_12m_ret")}% | IEF 12M #{d.dig("model1","ief_12m_ret")}% | TIPS #{d.dig("model1","tips_10y","latest")}% | DXY #{d.dig("model1","dxy","latest")}"
+            puts "M1 週頻: GLD/IBIT/Cash = #{d.dig("model1","weekly_gld_ibit","allocation","gld_pct")}% / #{d.dig("model1","weekly_gld_ibit","allocation","ibit_pct")}% / #{d.dig("model1","weekly_gld_ibit","allocation","cash_pct")}%"
+            puts "M2 金銀比: #{d.dig("model2","gsr_latest")} (Z=#{d.dig("model2","zscore_1y")}σ, 5Y #{d.dig("model2","pct_5y")}%) -> #{d.dig("model2","status")}"
+            puts "M3 結構: RSI #{d.dig("model3","rsi14")} | 亞盤 #{d.dig("model3","asian_session","low")}-#{d.dig("model3","asian_session","high")}"
+            puts "M4 波動: GVZ #{d.dig("model4","gvz_latest")}% | ATR $#{d.dig("model4","atr14_usd")} | 建議倉位上限 #{d.dig("model4","pos_cap_15_pct")}%"
+          ')
+          curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${MSG}" > /dev/null
+
+      - name: Commit updated signals, dashboard data & reports
+        run: |
+          git config user.name "gold-quant-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/ dashboard/data.js reports/
+          git diff --staged --quiet || git commit -m "chore: update gold quant signals ($(date -u +%Y-%m-%d))"
+          git push

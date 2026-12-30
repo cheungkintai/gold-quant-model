@@ -1,2 +1,98 @@
-# gold-quant-model
-黃金量化交易模型：$0/月四大模型訊號引擎、互動儀表板與自動圖文研究評論
+# 黃金量化交易模型（Gold Quantitative Trading Model）
+
+- **線上即時互動儀表板（GitHub Pages）**：https://cheungkintai.github.io/gold-quant-model/
+- **最新圖文並茂月／週訊號評論**：https://cheungkintai.github.io/gold-quant-model/reports/2026-12-30_%E9%BB%83%E9%87%91%E5%9B%9B%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%9C%88%E9%80%B1%E8%A8%8A%E8%99%9F%E7%A0%94%E7%A9%B6%E8%A9%95%E8%AB%96.html
+- **原始 Gemini 研究來源**：https://gemini.google.com/app/ffa31cefaab0685d
+- **運作成本**：$0 / 月（100% 公開免費數據：Yahoo Finance、FRED、CFTC Socrata + GitHub Actions 每日 06:30 HKT 自動更新）
+
+---
+
+## 目錄結構
+
+```text
+黃金量化交易模型/
+├── README.md                                            # 本說明文件與項目索引
+├── run_daily.sh                                         # 一鍵更新腳本（拉取最新免費數據 → 重算四模型 → 更新儀表板與圖文評論）
+├── scripts/
+│   ├── fetch_and_compute.rb                             # $0/月 四大模型日／週／月量化訊號引擎（Yahoo Finance / FRED / CFTC）
+│   ├── svg_charts.rb                                    # 零依賴向量圖表生成器（5 張深海藍金風格 SVG 圖表）
+│   └── report_generator.rb                              # 防幻覺結構化評論生成器（Markdown + 可列印 PDF HTML）
+├── dashboard/
+│   ├── index.html                                       # 互動式四大模型監察儀表板（支援直接雙擊開啟、懸停檢視與即時計算機）
+│   └── data.js                                          # 自動同步的儀表板本地資料檔
+├── data/
+│   ├── signals_latest.json                              # 最新已驗證訊號 JSON 契約（Single Source of Truth）
+│   └── history/YYYY-MM-DD.json                          # 每日歷史快照歸檔
+├── reports/
+│   ├── charts/                                          # 5 張自動產出之高解析 SVG 圖表
+│   ├── 2026-12-30_黃金四大模型月週訊號研究評論.md          # 最新圖文並茂 Markdown 評論
+│   └── 2026-12-30_黃金四大模型月週訊號研究評論.html        # 最新出版級圖文並茂 HTML 評論（支援一鍵列印／另存 PDF）
+├── .github/workflows/daily_gold_signals.yml             # GitHub Actions 每日 06:30 HKT 自動排程與可選 Telegram 推播
+├── research/
+│   ├── 01_黃金量化與演算法交易深度研究.md                  # Deep Research 報告 #1（完整 36,590 字 + LaTeX 公式 + 來源清單）
+│   └── 02_黃金量化模型與監察報告系統架構.md                # Deep Research 報告 #2（完整 50,362 字 + 儀表板與自動報告系統架構）
+├── signals/
+│   └── 2026-12-29_免費版黃金四大模型交易訊號基準.md         # 原始 Gemini Turn 19 訊號基準
+└── archive/
+    └── gemini_conversation_full.md                       # 完整 20 輪 Gemini 對話原文（Turns 0–19）
+```
+
+### 快速使用方式（$0/月）
+
+```bash
+./run_daily.sh
+```
+
+執行完畢後，直接雙擊開啟 [dashboard/index.html](dashboard/index.html) 查看互動儀表板（或訪問 GitHub Pages 線上看板），並可檢視 `reports/` 下當日產出的 `.html`（可一鍵列印為 PDF）與 `.md` 圖文評論。
+
+---
+
+## 核心研究架構總覽
+
+本研究將黃金（XAUUSD 現貨、COMEX GC/MGC 期貨與 GLD ETF）量化體系歸納為四大低相關性模型家族，並已設計出**免費版（\$0/月）**與**進階實盤版**兩套落地路線：
+
+1. **模型一｜宏觀跨資產動能模型（Macro Cross-Asset Momentum）**
+   - 指標：GLD × IEF 雙動能共振、10 年期 TIPS 實質利率（`DFII10`）、美元指數（DXY）、GLD × IBIT（BTC）週頻雙動能輪動、CFTC COT 管理基金淨倉位。
+   - 定位：中長線方向性體制濾網（「衝浪型選手」），避免在實質利率高企與下跌體制逆勢硬扛。
+2. **模型二｜統計套利與配對交易模型（Statistical Arbitrage & Pairs Trading）**
+   - 指標：金銀比率（GSR）Z-Score、卡爾曼濾波（Kalman Filter）動態對沖比率、OU 過程半衰期強制時間停損、波動率風險平價配倉。
+   - 定位：跨品種均值回歸（「橡皮筋理論」），並實證提醒避免單純以 GDX 替代實體金。
+3. **模型三｜日內突破與流動性／SMC 微結構模型（Intraday Breakout & Microstructure）**
+   - 指標：亞洲盤區間（HKT 06:00–15:00）、倫敦開盤（HKT 16:00–17:00）與歐美重疊時段（HKT 20:30–01:00）突破／流動性掃蕩（Liquidity Sweep、CHoCH、FVG、OB），以及一級宏觀數據與日切維護時段熔斷。
+   - 定位：日內事件驅動與盤口狙擊（「黃雀在後的狙擊手」），不留隔夜風險。
+4. **模型四｜機器學習與波動率體制模型（ML & Volatility Regime Models）**
+   - 指標：GVZ（`GVZCLS`）、20 日已實現波動率、14 日 ATR、HAR-LSTM / Random Forest / XGBoost 波動率與體制預測，驅動波動率目標化倉位縮放 $W_t = \min(W_{\max}, \sigma_{\text{target}} / \hat{\sigma}_t)$。
+   - 定位：全域風險控制與動態倉位總閘門（「智能油門與剎車」）。
+
+### 最新基準訊號快照（2026-12-29，免費版規則）
+
+| 模型 | 核心數值快照 | 訊號狀態 |
+| --- | --- | --- |
+| 模型 1：宏觀跨資產動能 | GLD 1Y `-20.2%`；IEF 1Y `-2.0%`；10Y TIPS `2.87%`；DXY `106.41` | 🔴 全面觀望（Sideline / Cash） |
+| 模型 2：統計套利（金銀比） | GSR `84.6–85.7`（偏離 1 年均值 `+2.2σ`，5 年第 67 分位） | 🟡 觀察待觸發（Watchlist） |
+| 模型 3：日內突破與結構 | 跌破上升趨勢線、受壓於下降通道、RSI 約 `38`、假期薄市 | 🟠 短線偏空防守（Bearish Bias） |
+| 模型 4：波動率控倉引擎 | GVZ `26.96%`；20D 波動 `24.8%–25.4%`；14D ATR `$98.65/oz` | ⚠️ 高波降速（倉位上限 `55%–60%`，1.5× ATR 止損約 `$148`） |
+
+> 完整訊號規則與 \$0/月自動化資料管道（`yfinance` + FRED CSV + CFTC Socrata + GitHub Actions）請見 [signals/2026-12-29_免費版黃金四大模型交易訊號基準.md](signals/2026-12-29_免費版黃金四大模型交易訊號基準.md)。
+
+---
+
+## 未自動匯出之附屬素材清單（供手動補充）
+
+以下項目因 Gemini 網頁端跨網域安全隔離（`*.scf.usercontent.goog` 預覽畫布）或 Google 雲端硬碟授權限制，無法由瀏覽器自動下載；若需一併納入本專案，可手動從原對話匯出或從本機複製至 `assets/` 資料夾：
+
+1. **Gemini 視覺簡報／教學筆記 Canvas**
+   - Canvas #1：`黃金演算法交易主流模型`（2026-12-23，可於原對話右上角匯出 PPTX / PDF）
+   - Canvas #3：`黃金行情分析與演算法交易完整教學筆記`（2026-12-24 第 5 版，可於原對話匯出 PDF）
+2. **原對話 Turn 12 上傳之本機附件**
+   - `泰有錢途 - 2026年12月21日.pptx`
+   - `泰有錢途 - 2026年12月22日.pptx`
+   - `泰有錢途 - 2026年12月23日.pptx`
+   - `我正在做一個關於金價研究的教學內容影片_你幫我負責研究黃金與不同其他金屬的關係_包括金銀比率，金銅比.pdf`
+   - `黃金比率解讀筆記.pdf`
+   - 5 張上傳之黃金比率／實質利率圖表圖片
+3. **對話中生成的簡報配圖**
+   - Turn 4–7（四大模型概念與比喻投影片各 5 張）、Turn 9（隨機森林 vs. XGBoost 對比圖 1 張）、Turn 11（SMC 四大核心概念圖 1 張）
+4. **關聯 YouTube 影片參考（均已保留連結於對話紀錄中）**
+   - 直播教學三集：`D80aVwp0IQc`、`PZqvzGA3mSo`、`S2KKNexGHjc`
+   - 量化靈感影片：`jMw-QlSW5iE`、`K6Yh8DuohT4`、`z6OMf-HB5qE`
