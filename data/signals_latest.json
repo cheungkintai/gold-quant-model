@@ -1,9 +1,9 @@
 {
   "meta": {
     "project": "黃金量化交易模型（$0/月免費訊號與監察系統）",
-    "as_of_date": "2026-12-30",
-    "as_of_hkt": "2026-12-30 21:58 HKT",
-    "as_of_utc": "2026-12-30T13:58:17Z",
+    "as_of_date": "2026-12-31",
+    "as_of_hkt": "2026-12-31 07:02 HKT",
+    "as_of_utc": "2026-12-30T23:02:53Z",
     "cost_tier": "$0 / 月（100% 公開免費數據源）",
     "sources": [
       "Yahoo Finance (GC=F, SI=F, GLD, SLV, IEF, IBIT, BTC-USD, DX-Y.NYB, ^TNX)",
@@ -16,29 +16,29 @@
     "action_code": "DEFENSIVE_SIDELINE",
     "color": "red",
     "recommended_long_pct": 0.0,
-    "max_tactical_cap_pct": 28.1,
+    "max_tactical_cap_pct": 27.8,
     "headline": "月底月頻確認「金債雙跌」狀態四、DXY 突破 52 週新高且 10Y TIPS 高企 2.87%，中長線維持空倉持現金，短線僅以輕倉順結構防守。"
   },
   "model1": {
     "model_id": "M1_MACRO_MOMENTUM",
     "name": "宏觀跨資產動能模型",
     "frequency": "月頻主訊號 + 週頻輪動／籌碼確認",
-    "gld_latest": 324.24,
-    "gld_date": "2026-12-29",
-    "ief_latest": 90.51,
-    "ief_date": "2026-12-29",
-    "gld_12m_ret": -18.66,
-    "ief_12m_ret": -2.43,
-    "gld_mtd_ret": -2.38,
-    "ief_mtd_ret": -0.53,
-    "gc_mtd_ret": -3.35,
+    "gld_latest": 322.23,
+    "gld_date": "2026-12-30",
+    "ief_latest": 90.54,
+    "ief_date": "2026-12-30",
+    "gld_12m_ret": -19.22,
+    "ief_12m_ret": -2.3,
+    "gld_mtd_ret": -2.99,
+    "ief_mtd_ret": -0.49,
+    "gc_mtd_ret": -3.51,
     "flip_thresholds": {
-      "gld_12m_base_date": "2025-12-29",
-      "gld_12m_base_price": 398.6,
-      "gld_dist_to_flip_pct": 22.9,
-      "ief_12m_base_date": "2025-12-29",
-      "ief_12m_base_price": 92.77,
-      "ief_dist_to_flip_pct": 2.5
+      "gld_12m_base_date": "2025-12-30",
+      "gld_12m_base_price": 398.89,
+      "gld_dist_to_flip_pct": 23.8,
+      "ief_12m_base_date": "2025-12-30",
+      "ief_12m_base_price": 92.67,
+      "ief_dist_to_flip_pct": 2.4
     },
     "monthly_regime": {
       "code": 4,
@@ -48,24 +48,24 @@
       "score": -1.0
     },
     "tips_10y": {
-      "date": "2026-12-28",
-      "latest": 2.87,
-      "chg_1m_bps": 8,
+      "date": "2026-12-29",
+      "latest": 2.89,
+      "chg_1m_bps": 10,
       "chg_3m_bps": -4,
       "headwind_gt_2_5": true
     },
     "nominal_10y": {
-      "fred_date": "2026-12-28",
-      "fred_latest": 5.04,
+      "fred_date": "2026-12-29",
+      "fred_latest": 5.07,
       "live_tnx_date": "2026-12-30",
-      "live_tnx": 5.09,
-      "breakeven_10y": 2.18,
-      "breakeven_date": "2026-12-29"
+      "live_tnx": 5.06,
+      "breakeven_10y": 2.16,
+      "breakeven_date": "2026-12-30"
     },
     "dxy": {
       "date": "2026-12-30",
-      "latest": 106.88,
-      "high_52w": 106.88,
+      "latest": 106.96,
+      "high_52w": 106.96,
       "low_52w": 96.22,
       "pct_52w": 100.0,
       "sma50": 103.97,
@@ -73,19 +73,19 @@
       "uptrend": true
     },
     "weekly_gld_ibit": {
-      "ibit_latest": 27.11,
-      "btc_latest": 48724,
+      "ibit_latest": 27.3,
+      "btc_latest": 49647,
       "ret_4w": {
-        "gld": -2.38,
-        "ibit": -17.65
+        "gld": -2.54,
+        "ibit": -20.15
       },
       "ret_8w": {
-        "gld": -8.87,
-        "ibit": -37.48
+        "gld": -10.9,
+        "ibit": -37.02
       },
       "ret_12w": {
-        "gld": -14.71,
-        "ibit": -43.2
+        "gld": -15.1,
+        "ibit": -43.78
       },
       "allocation": {
         "gld_pct": 0.0,
@@ -94,15 +94,15 @@
       }
     },
     "cftc_cot": {
-      "report_date": "2026-12-21",
-      "open_interest": 370718,
-      "mm_long": 129294,
-      "mm_short": 23643,
-      "net_long": 105651,
-      "net_wow_chg": -1259,
-      "net_pct_oi": 28.5,
-      "cot_index_52w": 28.9,
-      "cot_index_3y": 38.7,
+      "report_date": "2026-12-28",
+      "open_interest": 370175,
+      "mm_long": 127759,
+      "mm_short": 23286,
+      "net_long": 104473,
+      "net_wow_chg": -1178,
+      "net_pct_oi": 28.22,
+      "cot_index_52w": 26.8,
+      "cot_index_3y": 38.0,
       "regime": "中性偏低（尚未達極端抄底區）"
     },
     "raw_signal": -1.0,
@@ -114,25 +114,25 @@
     "name": "統計套利與金銀比配對模型",
     "frequency": "日頻檢定 + 週頻再平衡評估",
     "date": "2026-12-30",
-    "gc_latest": 3543.1,
-    "si_latest": 41.16,
-    "gsr_latest": 86.08,
-    "gld_slv_ratio": 8.744,
-    "mean_1y": 67.43,
-    "std_1y": 9.1,
+    "gc_latest": 3537.0,
+    "si_latest": 40.65,
+    "gsr_latest": 87.01,
+    "gld_slv_ratio": 8.848,
+    "mean_1y": 67.44,
+    "std_1y": 9.11,
     "min_1y": 44.16,
     "max_1y": 88.42,
-    "zscore_1y": 2.05,
+    "zscore_1y": 2.15,
     "median_5y": 84.13,
-    "pct_5y": 64.2,
-    "vol_gc_60_pct": 26.09,
-    "vol_si_60_pct": 47.78,
+    "pct_5y": 69.5,
+    "vol_gc_60_pct": 26.1,
+    "vol_si_60_pct": 47.77,
     "risk_parity_silver_per_gold": 0.55,
-    "ou_phi": -0.01987,
-    "ou_half_life_days": 34.9,
+    "ou_phi": -0.01924,
+    "ou_half_life_days": 36.0,
     "ou_stationary": true,
-    "gc_1y_ret": -19.22,
-    "si_1y_ret": -46.8,
+    "gc_1y_ret": -19.36,
+    "si_1y_ret": -47.46,
     "max_holding_days": 21,
     "label": "觀察待觸發（Watchlist｜Z > +2σ，受宏觀逆風 TIPS > 2.5%過濾）",
     "raw_signal": 0.0,
@@ -144,15 +144,15 @@
     "name": "日內突破與波段結構模型",
     "frequency": "日內 15m 亞盤區間 + 4H/日線結構濾網",
     "date": "2026-12-30",
-    "price": 3543.1,
-    "ema20": 3668.55,
-    "sma50": 3813.82,
-    "sma200": 4258.27,
-    "rsi14": 36.4,
+    "price": 3537.0,
+    "ema20": 3667.97,
+    "sma50": 3813.7,
+    "sma200": 4258.24,
+    "rsi14": 36.0,
     "peak_2026": {
       "date": "2026-01-29",
       "high": 5586.2,
-      "drawdown_pct": -36.57
+      "drawdown_pct": -36.68
     },
     "levels": {
       "r2": 3671.53,
@@ -161,15 +161,15 @@
       "s1": 3530.37,
       "s2": 3496.53,
       "swing_20d_high": 3881.2,
-      "swing_20d_low": 3531.7,
-      "swing_60d_low": 3425.2
+      "swing_20d_low": 0.0,
+      "swing_60d_low": 0.0
     },
     "asian_session": {
-      "date_hkt": "2026-12-30",
-      "high": 3583.0,
-      "low": 3541.3,
-      "range_usd": 41.7,
-      "status": "位於亞盤區間內整理"
+      "date_hkt": "2026-12-31",
+      "high": null,
+      "low": null,
+      "range_usd": null,
+      "status": "無近期亞盤 15m 數據"
     },
     "calendar_warnings": [
       "明日（2026-12-31）為月底／年底收官日，月頻模型即將定案，且機構月底再平衡易引發尾盤異動",
@@ -185,19 +185,19 @@
     "model_id": "M4_VOLATILITY_ENGINE",
     "name": "波動率與體制控倉引擎",
     "frequency": "每日盤後動態校準倉位上限與止損寬度",
-    "gvz_date": "2026-12-28",
-    "gvz_latest": 26.65,
-    "gvz_pct_1y": 50.8,
-    "rv20_gc_pct": 21.84,
-    "rv60_gc_pct": 26.09,
-    "rv20_gld_pct": 24.66,
-    "effective_vol_pct": 26.65,
-    "pos_cap_15_pct": 56.3,
-    "pos_cap_20_pct": 75.0,
-    "atr14_usd": 91.22,
-    "atr14_pct": 2.57,
-    "stop_1_5_atr": 136.84,
-    "stop_2_0_atr": 182.45,
+    "gvz_date": "2026-12-29",
+    "gvz_latest": 27.0,
+    "gvz_pct_1y": 53.6,
+    "rv20_gc_pct": 21.9,
+    "rv60_gc_pct": 26.1,
+    "rv20_gld_pct": 24.7,
+    "effective_vol_pct": 27.0,
+    "pos_cap_15_pct": 55.6,
+    "pos_cap_20_pct": 74.1,
+    "atr14_usd": 342.15,
+    "atr14_pct": 9.67,
+    "stop_1_5_atr": 513.22,
+    "stop_2_0_atr": 684.29,
     "regime": "高波動警戒（主動踩剎車降速）",
     "status": "HIGH_VOL_BRAKE",
     "color": "red"
@@ -3219,14 +3219,14 @@
       {
         "date": "2026-12-29",
         "gc": 3564.2,
-        "tips": 2.87,
+        "tips": 2.89,
         "dxy": 106.81
       },
       {
         "date": "2026-12-30",
-        "gc": 3543.1,
-        "tips": 2.87,
-        "dxy": 106.88
+        "gc": 3537.0,
+        "tips": 2.89,
+        "dxy": 106.96
       }
     ],
     "gsr_5y": [
@@ -12024,10 +12024,10 @@
       },
       {
         "date": "2026-12-30",
-        "gsr": 86.08,
-        "ma252": 67.43,
-        "upper2": 85.64,
-        "lower2": 49.22
+        "gsr": 87.01,
+        "ma252": 67.44,
+        "upper2": 85.66,
+        "lower2": 49.21
       }
     ],
     "gc_90d": [
@@ -13012,14 +13012,14 @@
       },
       {
         "date": "2026-12-30",
-        "open": 3558.7,
-        "high": 3583.0,
-        "low": 3531.7,
-        "close": 3543.1,
-        "ema20": 3668.55,
-        "sma50": 3813.82,
-        "sma200": 4258.27,
-        "rsi14": 36.4
+        "open": 0.0,
+        "high": 0.0,
+        "low": 0.0,
+        "close": 3537.0,
+        "ema20": 3667.97,
+        "sma50": 3813.7,
+        "sma200": 4258.24,
+        "rsi14": 36.0
       }
     ],
     "vol_1y": [
@@ -14525,23 +14525,18 @@
       },
       {
         "date": "2026-12-29",
-        "gvz": 26.65,
+        "gvz": 27.0,
         "rv20": 22.03,
-        "w15": 56.3
+        "w15": 55.6
       },
       {
         "date": "2026-12-30",
-        "gvz": 26.65,
-        "rv20": 21.84,
-        "w15": 56.3
+        "gvz": 27.0,
+        "rv20": 21.9,
+        "w15": 55.6
       }
     ],
     "cot_3y": [
-      {
-        "date": "2024-01-09",
-        "net_long": 88459,
-        "net_pct_oi": 18.06
-      },
       {
         "date": "2024-01-16",
         "net_long": 83229,
@@ -15316,6 +15311,11 @@
         "date": "2026-12-21",
         "net_long": 105651,
         "net_pct_oi": 28.5
+      },
+      {
+        "date": "2026-12-28",
+        "net_long": 104473,
+        "net_pct_oi": 28.22
       }
     ]
   }
