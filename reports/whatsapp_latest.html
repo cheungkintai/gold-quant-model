@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp 頻道速報預覽 — 2026-12-31</title>
+  <style>
+    :root { --bg:#070d19; --card:#101b32; --border:#233559; --text:#e6edf7; --muted:#93a7c7; --gold:#eab308; --green:#25D366; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; padding:24px 16px 60px; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
+    h1 { margin:0; font-size:22px; color:#fff; }
+    .sub { color:var(--muted); font-size:13px; margin-top:4px; }
+    .grid { display:grid; grid-template-columns: minmax(280px, 430px) 1fr; gap:22px; align-items:start; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; }
+    .card-img { width:100%; height:auto; border-radius:12px; border:1px solid var(--border); display:block; }
+    textarea { width:100%; min-height:360px; background:#091120; color:#e6edf7; border:1px solid var(--border); border-radius:10px; padding:14px; font-size:14px; line-height:1.6; font-family:inherit; resize:vertical; }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    .btn { display:inline-flex; align-items:center; gap:6px; padding:10px 16px; border-radius:10px; border:1px solid var(--border); background:#162442; color:#fff; font-weight:700; font-size:13.5px; cursor:pointer; text-decoration:none; }
+    .btn:hover { border-color:var(--gold); color:var(--gold); }
+    .btn-wa { background:#128C7E; border-color:#25D366; color:#fff; }
+    .btn-wa:hover { background:#0f766a; color:#fff; }
+    .toast { color:#34d399; font-size:13px; font-weight:700; margin-left:8px; display:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>📱 WhatsApp 頻道每日速報（圖卡 + 貼文）</h1>
+        <div class="sub">更新時間：2026-12-31 11:18 HKT ｜ 4:5 手機黃金比例（1080×1350）</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn" href="../dashboard/index.html">互動儀表板</a>
+        <a class="btn" href="./latest.html">完整圖文報告</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <img class="card-img" src="./whatsapp_latest.png?v=2026-12-31" alt="黃金四大模型每日速報圖卡" />
+        <div class="actions">
+          <a class="btn btn-wa" href="./whatsapp_latest.png?v=2026-12-31" download="2026-12-31_gold_quant_whatsapp.png">⬇️ 下載手機圖卡 PNG</a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="font-size:15px;font-weight:700;color:var(--gold);margin-bottom:10px;">精簡貼文（可直接貼上 WhatsApp 頻道）</div>
+        <textarea id="wa-caption" readonly>🟡 *黃金四大模型每日速報*（2026-12-31）
+
+📌 *綜合立場：🔴 防守觀望（Sideline / 輕倉短打）*
+💰 COMEX 金價：*$3,580.30*（12月 -2.3%）
+📊 建議倉位：中長線 *0.0%*｜短線上限 *27.8%*
+
+*【四大模型紅綠燈】*
+🔴 *宏觀動能*：狀態四｜金債雙跌（GLD 12M -19.2%｜TIPS 2.89%｜DXY 106.97）
+⚪ *金銀套利*：常態無偏離（GSR 85.62，+1.97σ｜銀價 $41.81）
+🟠 *短線結構*：短線偏空防守（RSI 40.6｜阻力 $3,570 / 支撐 $3,511）
+🔴 *波動控倉*：高波降速警戒（GVZ 27.0%｜ATR $89｜倉限 55.6%）
+
+💡 *今日紀律*：高實質利率（2.89%）與強美元壓制下，中長線維持空倉觀望不抄底；短線僅於阻力位輕倉防守，止損參考 1.5×ATR（約 $133）。
+
+🔗 互動儀表板：https://cheungkintai.github.io/gold-quant-model/
+📄 完整圖文報告：https://cheungkintai.github.io/gold-quant-model/reports/latest.html
+_數據基準：2026-12-31 11:18 HKT｜$0/月公開數據僅供研究參考，非投資建議_</textarea>
+        <div class="actions">
+          <button class="btn btn-wa" onclick="copyText()">📋 一鍵複製貼文文字</button>
+          <a class="btn" href="./whatsapp_latest.txt" target="_blank">開啟純文字檔 (.txt)</a>
+          <span id="toast" class="toast">✓ 已複製！</span>
+        </div>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.6;">
+          提示：若已於 GitHub Secrets 設定 <code>WHAPI_TOKEN</code> / <code>WAHA_URL</code> / <code>WHATSAPP_WEBHOOK_URL</code> 與 <code>WHATSAPP_CHANNEL_ID</code>，系統將於每日 06:30 HKT 自動發送上述圖卡與文字至 WhatsApp 頻道。
+        </p>
+      </div>
+    </div>
+  </div>
+  <script>
+    function copyText() {
+      const el = document.getElementById("wa-caption");
+      el.select();
+      navigator.clipboard.writeText(el.value).then(() => {
+        const t = document.getElementById("toast");
+        t.style.display = "inline";
+        setTimeout(() => t.style.display = "none", 2200);
+      });
+    }
+  </script>
+</body>
+</html>

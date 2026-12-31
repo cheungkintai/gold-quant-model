@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>黃金四大模型速報圖卡 — 2026-12-31</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1350px;
+      overflow: hidden;
+      background: #070d19;
+      color: #eef4ff;
+      font-family: "Noto Sans CJK TC", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .canvas {
+      width: 1080px;
+      height: 1350px;
+      padding: 36px 40px 30px;
+      background: radial-gradient(circle at 88% 8%, rgba(234, 179, 8, 0.14), transparent 36%),
+                  radial-gradient(circle at 10% 92%, rgba(56, 189, 248, 0.10), transparent 36%),
+                  linear-gradient(180deg, #070d19 0%, #0b1426 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #1e2f50;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 16px; }
+    .gold-icon {
+      width: 54px; height: 54px; border-radius: 14px;
+      background: linear-gradient(135deg, #facc15, #ca8a04);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; font-weight: 900; color: #070d19;
+      box-shadow: 0 6px 20px rgba(234, 179, 8, 0.35);
+    }
+    .brand-title { font-size: 32px; font-weight: 900; color: #ffffff; letter-spacing: 0.5px; }
+    .brand-sub { font-size: 18px; color: #93a7c7; margin-top: 2px; font-weight: 600; }
+    .date-box {
+      text-align: right;
+      background: #101b32;
+      border: 1.5px solid #24395e;
+      border-radius: 14px;
+      padding: 10px 18px;
+    }
+    .date-main { font-size: 24px; font-weight: 800; color: #eab308; }
+    .date-sub { font-size: 15px; color: #8fa5c7; margin-top: 2px; }
+
+    /* Hero Stance & Price */
+    .hero {
+      background: linear-gradient(135deg, #121e38 0%, #0d1629 100%);
+      border: 2px solid #f8717166;
+      border-top: 6px solid #f87171;
+      border-radius: 22px;
+      padding: 24px 28px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+    .price-label { font-size: 17px; color: #93a7c7; font-weight: 700; letter-spacing: 0.5px; }
+    .price-val { font-size: 58px; font-weight: 900; color: #ffffff; line-height: 1.08; margin: 4px 0; font-variant-numeric: tabular-nums; }
+    .price-sub { font-size: 19px; font-weight: 700; color: #cbd5e1; }
+    .neg { color: #f87171; }
+    .pos { color: #34d399; }
+
+    .stance-box {
+      text-align: right;
+      background: rgba(248, 113, 113, 0.14);
+      border: 2px solid #f8717188;
+      border-radius: 18px;
+      padding: 16px 22px;
+      min-width: 390px;
+    }
+    .stance-lbl { font-size: 16px; color: #cbd5e1; font-weight: 700; }
+    .stance-val { font-size: 30px; font-weight: 900; color: #f87171; margin-top: 4px; }
+
+    .pos-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1.5px solid #203152;
+    }
+    .pos-pill {
+      background: #0a1222;
+      border: 1.5px solid #1e3050;
+      border-radius: 14px;
+      padding: 12px 16px;
+      text-align: center;
+    }
+    .pos-pill-lbl { font-size: 15px; color: #8fa5c7; font-weight: 600; }
+    .pos-pill-val { font-size: 28px; font-weight: 900; color: #eab308; margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+    /* 4 Model Rows */
+    .models-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .m-card {
+      background: #101b32;
+      border: 1.5px solid #213457;
+      border-radius: 16px;
+      padding: 16px 22px;
+    }
+    .m-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .m-title-group { display: flex; align-items: center; gap: 10px; }
+    .m-num {
+      font-size: 16px; font-weight: 900;
+      padding: 3px 10px; border-radius: 8px; border: 1.5px solid;
+    }
+    .m-name { font-size: 23px; font-weight: 800; color: #ffffff; }
+    .m-tag {
+      font-size: 15px; font-weight: 700; color: #93a7c7;
+      background: #0a1222; padding: 3px 10px; border-radius: 999px;
+    }
+    .m-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 19px; font-weight: 800;
+      padding: 5px 15px; border-radius: 999px; white-space: nowrap;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+    .m-main { font-size: 22px; font-weight: 800; color: #f8fafc; font-variant-numeric: tabular-nums; }
+    .m-sub { font-size: 17px; color: #9cb2d4; margin-top: 4px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    /* Key Levels Bar */
+    .levels-box {
+      background: #0f192e;
+      border: 1.5px solid #223558;
+      border-radius: 16px;
+      padding: 15px 22px;
+    }
+    .levels-title { font-size: 17px; font-weight: 800; color: #eab308; margin-bottom: 10px; }
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    .lv {
+      background: #091020;
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      border: 1.5px solid #1d2e4e;
+    }
+    .lv.res { border-top: 4px solid #f87171; }
+    .lv.piv { border-top: 4px solid #eab308; background: rgba(234, 179, 8, 0.08); }
+    .lv.sup { border-top: 4px solid #34d399; }
+    .lv-lbl { font-size: 14px; color: #8fa5c7; font-weight: 700; }
+    .lv-val { font-size: 21px; font-weight: 900; color: #ffffff; margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+    /* Discipline & Footer */
+    .discipline {
+      background: rgba(56, 189, 248, 0.09);
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      border-left: 7px solid #38bdf8;
+      border-radius: 14px;
+      padding: 14px 20px;
+      font-size: 19px;
+      line-height: 1.48;
+      color: #e2eeff;
+      font-weight: 600;
+    }
+    .discipline strong { color: #38bdf8; }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      color: #7f95b8;
+      padding-top: 6px;
+    }
+    .footer strong { color: #eab308; }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="header">
+      <div class="brand-wrap">
+        <div class="gold-icon">Au</div>
+        <div>
+          <div class="brand-title">黃金四大模型每日速報</div>
+          <div class="brand-sub">Gold Quant Four-Model Signal Card｜$0/月 公開數據</div>
+        </div>
+      </div>
+      <div class="date-box">
+        <div class="date-main">2026-12-31</div>
+        <div class="date-sub">2026-12-31 11:18 HKT</div>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="price-label">COMEX 黃金主力期貨（GC=F）</div>
+          <div class="price-val">$3,580.30</div>
+          <div class="price-sub">
+            12月 <span class="neg">-2.3%</span>
+            ｜ 距52W高點 <span class="neg">-35.91%</span>
+          </div>
+        </div>
+        <div class="stance-box">
+          <div class="stance-lbl">綜合量化交易立場</div>
+          <div class="stance-val">防守觀望</div>
+          <div style="font-size:17px;color:#dbe7fb;margin-top:4px;font-weight:700;">Sideline / 輕倉短打</div>
+        </div>
+      </div>
+      <div class="pos-strip">
+        <div class="pos-pill">
+          <div class="pos-pill-lbl">中長線多頭建議</div>
+          <div class="pos-pill-val">0.0%</div>
+        </div>
+        <div class="pos-pill">
+          <div class="pos-pill-lbl">短線戰術上限</div>
+          <div class="pos-pill-val">27.8%</div>
+        </div>
+        <div class="pos-pill">
+          <div class="pos-pill-lbl">1.5× ATR 止損尺規</div>
+          <div class="pos-pill-val">$133</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="models-wrap">
+      <div class="m-card" style="border-left: 8px solid #f87171;">
+  <div class="m-top">
+    <div class="m-title-group">
+      <span class="m-num" style="background:rgba(248, 113, 113, 0.14);color:#f87171;border-color:#f8717155;">M1</span>
+      <span class="m-name">宏觀跨資產動能</span>
+      <span class="m-tag">衝浪大勢</span>
+    </div>
+    <div class="m-badge" style="background:rgba(248, 113, 113, 0.14);color:#f87171;border:1.5px solid #f8717166;">
+      <span class="dot" style="background:#f87171;"></span>狀態四｜金債雙跌
+    </div>
+  </div>
+  <div class="m-main">GLD -19.2% / IEF -2.3%</div>
+  <div class="m-sub">10Y TIPS 2.89% ｜ DXY 106.97 ｜ 週頻現金 100.0%</div>
+</div>
+
+<div class="m-card" style="border-left: 8px solid #94a3b8;">
+  <div class="m-top">
+    <div class="m-title-group">
+      <span class="m-num" style="background:rgba(148, 163, 184, 0.14);color:#94a3b8;border-color:#94a3b855;">M2</span>
+      <span class="m-name">統計套利（金銀比）</span>
+      <span class="m-tag">橡皮筋回歸</span>
+    </div>
+    <div class="m-badge" style="background:rgba(148, 163, 184, 0.14);color:#94a3b8;border:1.5px solid #94a3b866;">
+      <span class="dot" style="background:#94a3b8;"></span>常態無偏離
+    </div>
+  </div>
+  <div class="m-main">GSR 85.62（+1.97σ）</div>
+  <div class="m-sub">5年分位 60.6% ｜ 白銀 $41.81 ｜ 風險平價銀配比 0.54×</div>
+</div>
+
+<div class="m-card" style="border-left: 8px solid #fb923c;">
+  <div class="m-top">
+    <div class="m-title-group">
+      <span class="m-num" style="background:rgba(251, 146, 60, 0.15);color:#fb923c;border-color:#fb923c55;">M3</span>
+      <span class="m-name">短線突破與結構</span>
+      <span class="m-tag">日內狙擊手</span>
+    </div>
+    <div class="m-badge" style="background:rgba(251, 146, 60, 0.15);color:#fb923c;border:1.5px solid #fb923c66;">
+      <span class="dot" style="background:#fb923c;"></span>短線偏空防守
+    </div>
+  </div>
+  <div class="m-main">RSI 40.6 ｜ 20EMA $3,659</div>
+  <div class="m-sub">50SMA $3,802 ｜ 20日區間 $3,525 – $3,881</div>
+</div>
+
+<div class="m-card" style="border-left: 8px solid #f87171;">
+  <div class="m-top">
+    <div class="m-title-group">
+      <span class="m-num" style="background:rgba(248, 113, 113, 0.14);color:#f87171;border-color:#f8717155;">M4</span>
+      <span class="m-name">波動率控倉引擎</span>
+      <span class="m-tag">油門與剎車</span>
+    </div>
+    <div class="m-badge" style="background:rgba(248, 113, 113, 0.14);color:#f87171;border:1.5px solid #f8717166;">
+      <span class="dot" style="background:#f87171;"></span>高波降速警戒
+    </div>
+  </div>
+  <div class="m-main">GVZ 27.0% ｜ 15%目標倉限 55.6%</div>
+  <div class="m-sub">20D 波動 21.85% ｜ 14D ATR $88.5 ｜ 1.5×ATR止損 $133</div>
+</div>
+
+    </div>
+
+    <div class="levels-box">
+      <div class="levels-title">日內關鍵點位地圖（Pivot 支撐阻力）</div>
+      <div class="levels-grid">
+        <div class="lv res"><div class="lv-lbl">強阻 R2</div><div class="lv-val">$3,605</div></div>
+        <div class="lv res"><div class="lv-lbl">阻力 R1</div><div class="lv-val">$3,570</div></div>
+        <div class="lv piv"><div class="lv-lbl">軸心 Pivot</div><div class="lv-val">$3,547</div></div>
+        <div class="lv sup"><div class="lv-lbl">支撐 S1</div><div class="lv-val">$3,511</div></div>
+        <div class="lv sup"><div class="lv-lbl">強撐 S2</div><div class="lv-val">$3,489</div></div>
+      </div>
+    </div>
+
+    <div class="discipline">
+      <strong>今日紀律：</strong>高實質利率（2.89%）與強美元壓制下，中長線維持空倉觀望不抄底；短線僅於阻力位輕倉防守，止損參考 1.5×ATR（約 $133）。
+    </div>
+
+    <div class="footer">
+      <span>互動看板：<strong>cheungkintai.github.io/gold-quant-model</strong></span>
+      <span>僅供量化研究參考，不構成投資建議</span>
+    </div>
+  </div>
+</body>
+</html>
