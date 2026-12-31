@@ -326,7 +326,8 @@
         <div class="sub" id="meta-line">載入最新驗證數據中...</div>
       </div>
       <div class="header-actions">
-        <a id="report-link" class="btn btn-gold" href="#">開啟最新圖文研究評論</a>
+        <a id="report-link" class="btn btn-gold" href="../reports/latest.html">開啟最新圖文研究評論</a>
+        <a class="btn" href="../reports/whatsapp_latest.html">📱 WhatsApp 頻道速報圖卡</a>
         <button class="btn" onclick="downloadJson()">匯出 JSON 契約</button>
         <button class="btn" onclick="window.print()">列印儀表板</button>
       </div>
@@ -697,8 +698,13 @@
         </div>
       `;
 
+      const curMonthLabel = `${Number(meta.as_of_date.slice(5, 7))}月`;
+      const asianRangeText = (M3.asian_session.low != null && M3.asian_session.high != null)
+        ? `$${M3.asian_session.low}–$${M3.asian_session.high}`
+        : "待更新";
+
       document.getElementById("kpi-grid").innerHTML = `
-        <div class="kpi"><div class="kpi-label">COMEX 黃金 (GC=F)</div><div class="kpi-val">$${fmtNum(M3.price)}</div><div class="kpi-sub">12月 <span class="${M1.gc_mtd_ret >= 0 ? 'pos' : 'neg'}">${fmtSigned(M1.gc_mtd_ret)}</span>｜較峰值 ${M3.peak_2026.drawdown_pct}%</div></div>
+        <div class="kpi"><div class="kpi-label">COMEX 黃金 (GC=F)</div><div class="kpi-val">$${fmtNum(M3.price)}</div><div class="kpi-sub">${curMonthLabel} <span class="${M1.gc_mtd_ret >= 0 ? 'pos' : 'neg'}">${fmtSigned(M1.gc_mtd_ret)}</span>｜較52W峰值 ${M3.peak_2026.drawdown_pct}%</div></div>
         <div class="kpi"><div class="kpi-label">月頻雙動能 (GLD / IEF 12M)</div><div class="kpi-val"><span class="${M1.gld_12m_ret >= 0 ? 'pos' : 'neg'}">${fmtSigned(M1.gld_12m_ret)}</span></div><div class="kpi-sub">IEF 12M：<span class="${M1.ief_12m_ret >= 0 ? 'pos' : 'neg'}">${fmtSigned(M1.ief_12m_ret)}</span>（狀態 ${M1.monthly_regime.code}）</div></div>
         <div class="kpi"><div class="kpi-label">10Y TIPS / 美元指數 DXY</div><div class="kpi-val">${M1.tips_10y.latest}% <span style="font-size:15px;color:#38bdf8">/ ${M1.dxy.latest}</span></div><div class="kpi-sub">名目10Y ${M1.nominal_10y.live_tnx}%｜DXY 52W第${M1.dxy.pct_52w}%</div></div>
         <div class="kpi"><div class="kpi-label">金銀比率 GSR (1Y Z-Score)</div><div class="kpi-val">${M2.gsr_latest} <span style="font-size:15px;color:#facc15">(${fmtSigned(M2.zscore_1y, 'σ')})</span></div><div class="kpi-sub">5Y第${M2.pct_5y}分位｜銀價 $${M2.si_latest}</div></div>
@@ -710,7 +716,7 @@
       const cards = [
         { title: "模型一｜宏觀跨資產動能", freq: M1.frequency, badge: M1.monthly_regime.label, color: M1.color, lines: [`GLD 12M：${fmtSigned(M1.gld_12m_ret)}｜IEF 12M：${fmtSigned(M1.ief_12m_ret)}`, `10Y TIPS：${M1.tips_10y.latest}%（>2.5% 逆風）｜DXY：${M1.dxy.latest}`, `週頻 GLD/IBIT 配置：現金 ${M1.weekly_gld_ibit.allocation.cash_pct}%`] },
         { title: "模型二｜統計套利（金銀比）", freq: M2.frequency, badge: M2.status, color: M2.color, lines: [`GSR：${M2.gsr_latest}（1Y均值 ${M2.mean_1y}，Z=${fmtSigned(M2.zscore_1y, 'σ')}）`, `5年分位：第 ${M2.pct_5y}%（中位數 ${M2.median_5y}）`, `OU 檢定：${M2.ou_half_life_days ? `半衰期 ${M2.ou_half_life_days} 日` : '非定態發散（暫緩進場）'}`] },
-        { title: "模型三｜日內突破與結構", freq: M3.frequency, badge: M3.status, color: M3.color, lines: [`現價 $${M3.price}｜20EMA $${M3.ema20}｜50SMA $${M3.sma50}`, `14日 RSI：${M3.rsi14}（偏空弱勢）`, `亞盤區間：$${M3.asian_session.low}–$${M3.asian_session.high}（${M3.asian_session.status}）`] },
+        { title: "模型三｜日內突破與結構", freq: M3.frequency, badge: M3.status, color: M3.color, lines: [`現價 $${M3.price}｜20EMA $${M3.ema20}｜50SMA $${M3.sma50}`, `14日 RSI：${M3.rsi14}（${M3.rsi14 < 45 ? '偏空弱勢' : (M3.rsi14 > 55 ? '偏多強勢' : '中性整理')}）`, `亞盤區間：${asianRangeText}（${M3.asian_session.status}）`] },
         { title: "模型四｜波動率控倉引擎", freq: M4.frequency, badge: M4.regime, color: M4.color, lines: [`GVZ：${M4.gvz_latest}%（1Y 第 ${M4.gvz_pct_1y}% 分位）`, `20日已實現波動：${M4.rv20_gc_pct}%｜14D ATR：$${M4.atr14_usd}`, `倉位上限：${M4.pos_cap_15_pct}%（15%目標）/ ${M4.pos_cap_20_pct}%（20%目標）`] }
       ];
       document.getElementById("model-cards").innerHTML = cards.map((c) => `
@@ -775,14 +781,14 @@
 
       document.getElementById("m3-badge").className = `badge ${badgeClass(M3.color)}`;
       document.getElementById("m3-badge").textContent = `${emoji(M3.color)} ${M3.label}`;
-      document.getElementById("m3-sub").textContent = `現價 $${M3.price}｜RSI(14) ${M3.rsi14}｜亞盤(${M3.asian_session.date_hkt}) $${M3.asian_session.low}–$${M3.asian_session.high}`;
+      document.getElementById("m3-sub").textContent = `現價 $${M3.price}｜RSI(14) ${M3.rsi14}｜亞盤(${M3.asian_session.date_hkt}) ${asianRangeText}`;
 
       const lv = M3.levels;
       document.getElementById("levels-ladder").innerHTML = `
         <div class="level-bar res"><span>20 日波段高點 / 20 EMA</span><strong class="num">$${lv.swing_20d_high} / $${M3.ema20}</strong></div>
         <div class="level-bar res"><span>日內第二阻力 (R2)</span><strong class="num">$${lv.r2}</strong></div>
         <div class="level-bar res"><span>日內第一阻力 (R1)</span><strong class="num">$${lv.r1}</strong></div>
-        <div class="level-bar piv"><span>多空軸心 (Pivot) ｜ 亞盤高/低</span><strong class="num">$${lv.pivot} ｜ $${M3.asian_session.low}–$${M3.asian_session.high}</strong></div>
+        <div class="level-bar piv"><span>多空軸心 (Pivot) ｜ 亞盤高/低</span><strong class="num">$${lv.pivot} ｜ ${asianRangeText}</strong></div>
         <div class="level-bar sup"><span>日內第一支撐 (S1)</span><strong class="num">$${lv.s1}</strong></div>
         <div class="level-bar sup"><span>日內第二支撐 (S2)</span><strong class="num">$${lv.s2}</strong></div>
         <div class="level-bar sup"><span>20 日 / 60 日低點防線</span><strong class="num">$${lv.swing_20d_low} / $${lv.swing_60d_low}</strong></div>

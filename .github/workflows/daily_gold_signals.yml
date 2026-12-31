@@ -16,33 +16,107 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run zero-cost Gold Four-Model Signal Engine
+      - name: Install Traditional Chinese fonts for mobile summary PNG
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+
+      - name: Run zero-cost Gold Four-Model Signal Engine & WhatsApp Card Generator
         run: ruby scripts/fetch_and_compute.rb
 
-      - name: Send Telegram Daily Summary (Optional)
-        if: env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != ''
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          MSG=$(ruby -rjson -e '
-            d = JSON.parse(File.read("data/signals_latest.json"))
-            puts "🟡 黃金四大模型每日訊號 (#{d.dig("meta","as_of_hkt")})"
-            puts "現價 GC=F: $#{d.dig("model3","price")} | 綜合立場: #{d.dig("composite","stance")}"
-            puts "M1 月頻: GLD 12M #{d.dig("model1","gld_12m_ret")}% | IEF 12M #{d.dig("model1","ief_12m_ret")}% | TIPS #{d.dig("model1","tips_10y","latest")}% | DXY #{d.dig("model1","dxy","latest")}"
-            puts "M1 週頻: GLD/IBIT/Cash = #{d.dig("model1","weekly_gld_ibit","allocation","gld_pct")}% / #{d.dig("model1","weekly_gld_ibit","allocation","ibit_pct")}% / #{d.dig("model1","weekly_gld_ibit","allocation","cash_pct")}%"
-            puts "M2 金銀比: #{d.dig("model2","gsr_latest")} (Z=#{d.dig("model2","zscore_1y")}σ, 5Y #{d.dig("model2","pct_5y")}%) -> #{d.dig("model2","status")}"
-            puts "M3 結構: RSI #{d.dig("model3","rsi14")} | 亞盤 #{d.dig("model3","asian_session","low")}-#{d.dig("model3","asian_session","high")}"
-            puts "M4 波動: GVZ #{d.dig("model4","gvz_latest")}% | ATR $#{d.dig("model4","atr14_usd")} | 建議倉位上限 #{d.dig("model4","pos_cap_15_pct")}%"
-          ')
-          curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-            -d "chat_id=${TELEGRAM_CHAT_ID}" \
-            --data-urlencode "text=${MSG}" > /dev/null
-
-      - name: Commit updated signals, dashboard data & reports
+      - name: Commit updated signals, dashboard data, reports & WhatsApp summary card
         run: |
           git config user.name "gold-quant-bot"
           git config user.email "bot@users.noreply.github.com"
           git add data/ dashboard/data.js reports/
           git diff --staged --quiet || git commit -m "chore: update gold quant signals ($(date -u +%Y-%m-%d))"
           git push
+
+      - name: Send to WhatsApp Channel via Whapi.cloud (Optional)
+        if: env.WHAPI_TOKEN != '' && env.WHATSAPP_CHANNEL_ID != ''
+        env:
+          WHAPI_TOKEN: ${{ secrets.WHAPI_TOKEN }}
+          WHATSAPP_CHANNEL_ID: ${{ secrets.WHATSAPP_CHANNEL_ID }}
+        run: |
+          ruby -rjson -rbase64 -ropen3 -e '
+            img_b64 = Base64.strict_encode64(File.binread("reports/whatsapp_latest.png"))
+            caption = File.read("reports/whatsapp_latest.txt").strip
+            payload = {
+              to: ENV["WHATSAPP_CHANNEL_ID"],
+              media: "data:image/png;base64,#{img_b64}",
+              caption: caption
+            }
+            out, err, st = Open3.capture3(
+              "curl", "-fsS", "-X", "POST", "https://gate.whapi.cloud/messages/image",
+              "-H", "Authorization: Bearer #{ENV["WHAPI_TOKEN"]}",
+              "-H", "Content-Type: application/json",
+              "-d", JSON.generate(payload)
+            )
+            abort("Whapi send failed: #{err}\n#{out}") unless st.success?
+            puts "Whapi Channel post sent successfully."
+          '
+
+      - name: Send to WhatsApp Channel via WAHA Self-Hosted API (Optional)
+        if: env.WAHA_URL != '' && env.WHATSAPP_CHANNEL_ID != ''
+        env:
+          WAHA_URL: ${{ secrets.WAHA_URL }}
+          WAHA_API_KEY: ${{ secrets.WAHA_API_KEY }}
+          WAHA_SESSION: ${{ secrets.WAHA_SESSION }}
+          WHATSAPP_CHANNEL_ID: ${{ secrets.WHATSAPP_CHANNEL_ID }}
+        run: |
+          ruby -rjson -ropen3 -e '
+            caption = File.read("reports/whatsapp_latest.txt").strip
+            img_url = "https://raw.githubusercontent.com/#{ENV["GITHUB_REPOSITORY"]}/main/reports/whatsapp_latest.png?t=#{Time.now.to_i}"
+            payload = {
+              chatId: ENV["WHATSAPP_CHANNEL_ID"],
+              session: (ENV["WAHA_SESSION"].to_s.empty? ? "default" : ENV["WAHA_SESSION"]),
+              file: { mimetype: "image/png", filename: "gold_quant_daily.png", url: img_url },
+              caption: caption
+            }
+            cmd = ["curl", "-fsS", "-X", "POST", "#{ENV["WAHA_URL"].chomp("/")}/api/sendImage", "-H", "Content-Type: application/json"]
+            cmd += ["-H", "X-Api-Key: #{ENV["WAHA_API_KEY"]}"] unless ENV["WAHA_API_KEY"].to_s.empty?
+            cmd += ["-d", JSON.generate(payload)]
+            out, err, st = Open3.capture3(*cmd)
+            abort("WAHA send failed: #{err}\n#{out}") unless st.success?
+            puts "WAHA Channel post sent successfully."
+          '
+
+      - name: Send to WhatsApp via Generic Webhook (Make / Zapier / n8n / Wassenger) (Optional)
+        if: env.WHATSAPP_WEBHOOK_URL != ''
+        env:
+          WHATSAPP_WEBHOOK_URL: ${{ secrets.WHATSAPP_WEBHOOK_URL }}
+          WHATSAPP_WEBHOOK_TOKEN: ${{ secrets.WHATSAPP_WEBHOOK_TOKEN }}
+          WHATSAPP_CHANNEL_ID: ${{ secrets.WHATSAPP_CHANNEL_ID }}
+        run: |
+          ruby -rjson -ropen3 -e '
+            d = JSON.parse(File.read("data/signals_latest.json"))
+            caption = File.read("reports/whatsapp_latest.txt").strip
+            img_url = "https://raw.githubusercontent.com/#{ENV["GITHUB_REPOSITORY"]}/main/reports/whatsapp_latest.png?t=#{Time.now.to_i}"
+            payload = {
+              date: d.dig("meta", "as_of_date"),
+              as_of_hkt: d.dig("meta", "as_of_hkt"),
+              channel_id: ENV["WHATSAPP_CHANNEL_ID"],
+              image_url: img_url,
+              caption: caption,
+              dashboard_url: "https://cheungkintai.github.io/gold-quant-model/",
+              report_url: "https://cheungkintai.github.io/gold-quant-model/reports/latest.html"
+            }
+            cmd = ["curl", "-fsS", "-X", "POST", ENV["WHATSAPP_WEBHOOK_URL"], "-H", "Content-Type: application/json"]
+            cmd += ["-H", "Authorization: Bearer #{ENV["WHATSAPP_WEBHOOK_TOKEN"]}"] unless ENV["WHATSAPP_WEBHOOK_TOKEN"].to_s.empty?
+            cmd += ["-d", JSON.generate(payload)]
+            out, err, st = Open3.capture3(*cmd)
+            abort("Webhook send failed: #{err}\n#{out}") unless st.success?
+            puts "WhatsApp webhook triggered successfully."
+          '
+
+      - name: Send Telegram Daily Summary Card (Optional — 1-tap forward to WhatsApp)
+        if: env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != ''
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          CAPTION=$(cat reports/whatsapp_latest.txt)
+          curl -fsS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto" \
+            -F "chat_id=${TELEGRAM_CHAT_ID}" \
+            -F "photo=@reports/whatsapp_latest.png" \
+            -F "caption=${CAPTION}" > /dev/null

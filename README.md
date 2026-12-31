@@ -1,7 +1,8 @@
 # 黃金量化交易模型（Gold Quantitative Trading Model）
 
 - **線上即時互動儀表板（GitHub Pages）**：https://cheungkintai.github.io/gold-quant-model/
-- **最新圖文並茂月／週訊號評論**：https://cheungkintai.github.io/gold-quant-model/reports/2026-12-30_%E9%BB%83%E9%87%91%E5%9B%9B%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%9C%88%E9%80%B1%E8%A8%8A%E8%99%9F%E7%A0%94%E7%A9%B6%E8%A9%95%E8%AB%96.html
+- **最新圖文並茂月／週訊號評論（永久連結）**：https://cheungkintai.github.io/gold-quant-model/reports/latest.html
+- **📱 WhatsApp 頻道手機速報圖卡與精簡貼文**：https://cheungkintai.github.io/gold-quant-model/reports/whatsapp_latest.html （純圖檔：`reports/whatsapp_latest.png`｜純文字：`reports/whatsapp_latest.txt`）
 - **原始 Gemini 研究來源**：https://gemini.google.com/app/ffa31cefaab0685d
 - **運作成本**：$0 / 月（100% 公開免費數據：Yahoo Finance、FRED、CFTC Socrata + GitHub Actions 每日 06:30 HKT 自動更新）
 
@@ -12,11 +13,13 @@
 ```text
 黃金量化交易模型/
 ├── README.md                                            # 本說明文件與項目索引
-├── run_daily.sh                                         # 一鍵更新腳本（拉取最新免費數據 → 重算四模型 → 更新儀表板與圖文評論）
+├── run_daily.sh                                         # macOS/Linux 一鍵更新腳本
+├── run_daily.bat                                        # Windows 一鍵更新腳本
 ├── scripts/
 │   ├── fetch_and_compute.rb                             # $0/月 四大模型日／週／月量化訊號引擎（Yahoo Finance / FRED / CFTC）
 │   ├── svg_charts.rb                                    # 零依賴向量圖表生成器（5 張深海藍金風格 SVG 圖表）
-│   └── report_generator.rb                              # 防幻覺結構化評論生成器（Markdown + 可列印 PDF HTML）
+│   ├── report_generator.rb                              # 防幻覺結構化完整評論生成器（Markdown + 可列印 PDF HTML + latest.html）
+│   └── whatsapp_generator.rb                            # 手機專屬 WhatsApp 頻道速報圖卡（1080×1350 PNG）與精簡文字生成器
 ├── dashboard/
 │   ├── index.html                                       # 互動式四大模型監察儀表板（支援直接雙擊開啟、懸停檢視與即時計算機）
 │   └── data.js                                          # 自動同步的儀表板本地資料檔
@@ -24,10 +27,15 @@
 │   ├── signals_latest.json                              # 最新已驗證訊號 JSON 契約（Single Source of Truth）
 │   └── history/YYYY-MM-DD.json                          # 每日歷史快照歸檔
 ├── reports/
-│   ├── charts/                                          # 5 張自動產出之高解析 SVG 圖表
-│   ├── 2026-12-30_黃金四大模型月週訊號研究評論.md          # 最新圖文並茂 Markdown 評論
-│   └── 2026-12-30_黃金四大模型月週訊號研究評論.html        # 最新出版級圖文並茂 HTML 評論（支援一鍵列印／另存 PDF）
-├── .github/workflows/daily_gold_signals.yml             # GitHub Actions 每日 06:30 HKT 自動排程與可選 Telegram 推播
+│   ├── latest.html                                      # 永久自動跳轉至最新一期完整圖文報告
+│   ├── whatsapp_latest.html                             # 手機速報圖卡預覽＋一鍵複製 WhatsApp 貼文頁面
+│   ├── whatsapp_latest.png                              # 1080×1350 手機一頁看懂速報圖卡（PNG）
+│   ├── whatsapp_latest.txt                              # WhatsApp 頻道精簡貼文（純文字）
+│   ├── whatsapp/                                        # 每日 WhatsApp 速報圖卡與貼文歸檔
+│   ├── charts/                                          # 5 張自動產出之高解析 SVG 圖表 + WhatsApp SVG 備援圖
+│   ├── YYYY-MM-DD_黃金四大模型月週訊號研究評論.md           # 每日歸檔圖文 Markdown 評論
+│   └── YYYY-MM-DD_黃金四大模型月週訊號研究評論.html         # 每日歸檔出版級 HTML 評論（支援一鍵列印／另存 PDF）
+├── .github/workflows/daily_gold_signals.yml             # GitHub Actions 每日 06:30 HKT 自動排程與 WhatsApp／Telegram 推播
 ├── research/
 │   ├── 01_黃金量化與演算法交易深度研究.md                  # Deep Research 報告 #1（完整 36,590 字 + LaTeX 公式 + 來源清單）
 │   └── 02_黃金量化模型與監察報告系統架構.md                # Deep Research 報告 #2（完整 50,362 字 + 儀表板與自動報告系統架構）
@@ -39,11 +47,19 @@
 
 ### 快速使用方式（$0/月）
 
-```bash
-./run_daily.sh
-```
+- **Windows**：雙擊執行 `run_daily.bat`（或終端執行 `ruby scripts/fetch_and_compute.rb`）
+- **macOS / Linux**：執行 `./run_daily.sh`
 
-執行完畢後，直接雙擊開啟 [dashboard/index.html](dashboard/index.html) 查看互動儀表板（或訪問 GitHub Pages 線上看板），並可檢視 `reports/` 下當日產出的 `.html`（可一鍵列印為 PDF）與 `.md` 圖文評論。
+執行完畢後，直接雙擊開啟 [dashboard/index.html](dashboard/index.html) 查看互動儀表板（或訪問 GitHub Pages 線上看板），並可檢視 `reports/latest.html`（完整版報告）與 `reports/whatsapp_latest.html`（WhatsApp 頻道手機速報圖卡＋一鍵複製貼文）。
+
+### WhatsApp 頻道定期發送設定（GitHub Actions）
+
+每日 06:30 HKT 自動產出 `reports/whatsapp_latest.png`（1080×1350 手機圖卡）與 `reports/whatsapp_latest.txt`（精簡貼文）。由於 Meta 官方 Cloud API 目前尚未原生開放向「WhatsApp 頻道（`@newsletter`）」發文，工作流已內建三種接軌模式（於 GitHub Repo → **Settings → Secrets and variables → Actions** 新增對應金鑰即自動啟用）：
+
+1. **Whapi.cloud（最簡單全自動）**：新增 `WHAPI_TOKEN` 與 `WHATSAPP_CHANNEL_ID`（格式 `120363xxxxxxxxxxxx@newsletter`）。
+2. **WAHA 自架開源方案（$0 API 費）**：新增 `WAHA_URL`、`WAHA_API_KEY`（選填）、`WHATSAPP_CHANNEL_ID`。
+3. **通用 Webhook（Make.com / Zapier / n8n / Wassenger）**：新增 `WHATSAPP_WEBHOOK_URL`（與選填 `WHATSAPP_WEBHOOK_TOKEN`、`WHATSAPP_CHANNEL_ID`），每日自動 POST `{ date, image_url, caption, dashboard_url, report_url }`。
+4. **零風險免費半自動備案**：設定 `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`，每日 06:30 HKT 自動把圖卡＋文字推送到你的手機 Telegram，長按一鍵轉發至 WhatsApp 頻道（或直接開啟 `reports/whatsapp_latest.html` 下載與複製）。
 
 ---
 

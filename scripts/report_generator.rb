@@ -3,8 +3,26 @@
 # Outputs both Markdown (with embedded local SVG charts) and print-ready publication HTML
 
 require "fileutils"
+require "date"
+require "cgi"
 
 module ReportGenerator
+  def self.last_weekday_of_month(year, month)
+    d = Date.new(year, month, -1)
+    d -= 1 while d.saturday? || d.sunday?
+    d
+  end
+
+  def self.weekly_row_status(rg, ri)
+    if rg <= 0 && ri <= 0
+      ["雙負（觸發避險）", "現金 33.3%"]
+    elsif rg >= ri
+      ["GLD 勝出", "GLD 33.3%"]
+    else
+      ["IBIT 勝出", "IBIT 33.3%"]
+    end
+  end
+
   def self.badge_emoji(color)
     case color
     when "green"  then "🟢"
@@ -42,7 +60,61 @@ module ReportGenerator
     m3   = data[:model3]
     m4   = data[:model4]
 
-    ym_label = "#{date[0, 4]} 年 #{date[5, 2].to_i} 月底"
+    today_d = Date.parse(date)
+    cur_month_num = today_d.month
+    month_end_d = Date.new(today_d.year, today_d.month, -1)
+    month_end_trading_d = last_weekday_of_month(today_d.year, today_d.month)
+    days_to_me = (month_end_trading_d - today_d).to_i
+    next_m = today_d >> 1
+    next_ym_label = "#{next_m.year} 年 #{next_m.month} 月"
+    next_ym_code = format("%04d-%02d", next_m.year, next_m.month)
+    next_review_d = last_weekday_of_month(next_m.year, next_m.month)
+
+    ym_label = "#{today_d.year} 年 #{cur_month_num} 月"
+    report_period_tag =
+      if days_to_me <= 2 && days_to_me >= 0
+        "#{ym_label}底收官追蹤"
+      elsif today_d.day <= 5
+        "#{ym_label}初開局追蹤"
+      else
+        "#{date} 盤後量化追蹤"
+      end
+
+    month_end_timing_md =
+      if days_to_me == 0
+        "今日（**#{date}**）即為 **#{ym_label}** 最後交易日，本報告將從「**月頻定大局、週頻看輪動與籌碼、日頻控結構與波動**」三個層次，逐一檢視四大模型的實盤訊號與翻轉門檻。"
+      elsif days_to_me == 1
+        "明日（**#{month_end_trading_d}**）即為 **#{ym_label}** 最後交易日，本報告將從「**月頻定大局、週頻看輪動與籌碼、日頻控結構與波動**」三個層次，逐一檢視四大模型的實盤訊號與翻轉門檻。"
+      elsif days_to_me > 1
+        "距離本月月線收盤（**#{month_end_trading_d}**）尚餘 **#{days_to_me}** 日，本報告從「**月頻定大局、週頻看輪動與籌碼、日頻控結構與波動**」三個層次，逐一檢視四大模型的最新訊號與翻轉門檻。"
+      else
+        "本月月線已定案，本報告從「**月頻定大局、週頻看輪動與籌碼、日頻控結構與波動**」三個層次，持續追蹤四大模型訊號與下月（#{next_ym_label}）翻轉門檻。"
+      end
+
+    month_end_sec1_tag =
+      if days_to_me == 0
+        "今日月底收盤定案"
+      elsif days_to_me == 1
+        "明日月底收盤定案"
+      else
+        "月頻體制追蹤｜下次月檢 #{month_end_trading_d}"
+      end
+
+    w4_lbl, w4_alloc = weekly_row_status(m1[:weekly_gld_ibit][:ret_4w][:gld], m1[:weekly_gld_ibit][:ret_4w][:ibit])
+    w8_lbl, w8_alloc = weekly_row_status(m1[:weekly_gld_ibit][:ret_8w][:gld], m1[:weekly_gld_ibit][:ret_8w][:ibit])
+    w12_lbl, w12_alloc = weekly_row_status(m1[:weekly_gld_ibit][:ret_12w][:gld], m1[:weekly_gld_ibit][:ret_12w][:ibit])
+
+    checklist_step1_md =
+      if days_to_me == 0
+        "**今日（#{date}）月線收盤確認**：檢視 GLD×IEF 收盤狀態（現為 #{m1[:monthly_regime][:label]}），#{next_ym_label}中長線配置維持 **#{comp[:recommended_long_pct]}%** 多頭，下一次月頻檢視日為 **#{next_review_d}**。"
+      elsif days_to_me == 1
+        "**明日（#{month_end_trading_d}）月線收盤確認**：檢視 GLD×IEF 收盤狀態（現為 #{m1[:monthly_regime][:label]}），#{next_ym_label}中長線配置預計維持 **#{comp[:recommended_long_pct]}%** 多頭，下一次月頻檢視日為 **#{next_review_d}**。"
+      else
+        "**本月月線收盤確認（#{month_end_trading_d}）**：追蹤 GLD 需重返 \$#{m1[:flip_thresholds][:gld_12m_base_price]}、IEF 需重返 \$#{m1[:flip_thresholds][:ief_12m_base_price]} 才觸發月頻體制切換；現階段維持 **#{comp[:recommended_long_pct]}%** 多頭紀律。"
+      end
+
+    checklist_step1_html = checklist_step1_md.gsub(/\*\*(.*?)\*\*/, '<strong>\1</strong>').gsub('\\$', '$')
+
     ou_text =
       if m2[:ou_half_life_days]
         "估計半衰期為 **#{m2[:ou_half_life_days]} 個交易日**（#{m2[:ou_stationary] ? '通過 ≤ 45 日定態門檻' : '超過 45 日上限，回歸速度過慢'}）"
@@ -66,20 +138,20 @@ module ReportGenerator
 
     # ================= MARKDOWN COMMENTARY =================
     md = <<~MD
-      # 黃金四大模型月頻／週頻量化訊號深度評論（#{ym_label}收官前瞻）
+      # 黃金四大模型月頻／週頻量化訊號深度評論（#{report_period_tag}）
 
       > **數據基準時間**：#{hkt} ｜ **系統成本**：#{data[:meta][:cost_tier]}  
       > **綜合立場**：#{badge_emoji(comp[:color])} **#{comp[:stance]}**（中長線建議多頭倉位：**#{comp[:recommended_long_pct]}%**｜短線戰術上限：**#{comp[:max_tactical_cap_pct]}%**）
 
       ---
 
-      ## 執行摘要：月底收官定調與核心結論
+      ## 執行摘要：最新訊號定調與核心結論
 
       #{comp[:headline]}
 
-      截至 **#{hkt}**，COMEX 黃金主力期貨（`GC=F`）報 **\$#{format('%.2f', m3[:price])}/盎司**，較 2026 年歷史高點（#{m3[:peak_2026][:date]} 之 \$#{format('%.2f', m3[:peak_2026][:high])}）累計回撤 **#{m3[:peak_2026][:drawdown_pct]}%**，12 月以來（MTD）跌幅 **#{fmt_signed(m1[:gc_mtd_ret])}**。與此同時，COMEX 白銀（`SI=F`）報 **\$#{format('%.2f', m2[:si_latest])}/盎司**，美元指數（DXY）報 **#{format('%.2f', m1[:dxy][:latest])}**（逼近／突破 52 週高點 #{format('%.2f', m1[:dxy][:high_52w])}），美國 10 年期 TIPS 實質殖利率高企於 **#{format('%.2f', m1[:tips_10y][:latest])}%**，10 年期名目美債殖利率（`^TNX`）升至 **#{format('%.2f', m1[:nominal_10y][:live_tnx])}%**。
+      截至 **#{hkt}**，COMEX 黃金主力期貨（`GC=F`）報 **\$#{format('%.2f', m3[:price])}/盎司**，較近 52 週高點（#{m3[:peak_2026][:date]} 之 \$#{format('%.2f', m3[:peak_2026][:high])}）累計回撤 **#{m3[:peak_2026][:drawdown_pct]}%**，#{cur_month_num} 月以來（MTD）變動 **#{fmt_signed(m1[:gc_mtd_ret])}**。與此同時，COMEX 白銀（`SI=F`）報 **\$#{format('%.2f', m2[:si_latest])}/盎司**，美元指數（DXY）報 **#{format('%.2f', m1[:dxy][:latest])}**（52 週區間 #{format('%.2f', m1[:dxy][:low_52w])}–#{format('%.2f', m1[:dxy][:high_52w])}），美國 10 年期 TIPS 實質殖利率報 **#{format('%.2f', m1[:tips_10y][:latest])}%**，10 年期名目美債殖利率（`^TNX`）報 **#{format('%.2f', m1[:nominal_10y][:live_tnx])}%**。
 
-      明日即為 **#{ym_label}** 最後交易日，本報告將從「**月頻定大局、週頻看輪動與籌碼、日頻控結構與波動**」三個層次，逐一檢視四大模型的實盤訊號與翻轉門檻。
+      #{month_end_timing_md}
 
       ### 四大模型即時訊號儀表板總覽
 
@@ -92,15 +164,15 @@ module ReportGenerator
 
       ---
 
-      ## 一、月頻訊號檢視（明日月底定案）：為何系統堅定給出「全面觀望」？
+      ## 一、月頻訊號檢視（#{month_end_sec1_tag}）：跨資產雙動能與宏觀濾網
 
       ![圖 1：模型一月頻宏觀訊號](charts/01_macro_regime_tips_dxy.svg)
 
-      **1. GLD × IEF 雙動能月底定案幾乎無懸念**
+      **1. GLD × IEF 雙動能體制與翻轉門檻**
       根據跨資產雙動能模型（GLD × IEF 12 個月總回報），只有當實體黃金與 7–10 年期美債同時錄得正年回報時，才確認處於實質利率下行或避險買盤共振的「狀態一（買入）」。目前（截至 #{m1[:gld_date]} 美股收市）：
-      - **GLD（實體黃金 ETF）** 報 **\$#{m1[:gld_latest]}**，12 個月總回報為 **#{fmt_signed(m1[:gld_12m_ret])}**（12 月單月 #{fmt_signed(m1[:gld_mtd_ret])}）。若要於明日月底翻正，GLD 需重返去年同期基準價 **\$#{m1[:flip_thresholds][:gld_12m_base_price]}**（距離現價尚差 **#{format('%+.1f%%', m1[:flip_thresholds][:gld_dist_to_flip_pct])}**），月底翻轉機率為零。
-      - **IEF（7–10 年美債 ETF）** 報 **\$#{m1[:ief_latest]}**，計入息票後的 12 個月總回報為 **#{fmt_signed(m1[:ief_12m_ret])}**（12 月單月 #{fmt_signed(m1[:ief_mtd_ret])}），距離去年同期基準價 **\$#{m1[:flip_thresholds][:ief_12m_base_price]}** 仍差 **#{format('%+.1f%%', m1[:flip_thresholds][:ief_dist_to_flip_pct])}**。
-      - **月底結論**：2027 年 1 月起，月頻宏觀模型將正式鎖定於**「狀態四（金債雙跌緊縮）」**，中長線配置維持 **100% 現金／短期美國國庫券**。
+      - **GLD（實體黃金 ETF）** 報 **\$#{m1[:gld_latest]}**，12 個月總回報為 **#{fmt_signed(m1[:gld_12m_ret])}**（#{cur_month_num} 月單月 #{fmt_signed(m1[:gld_mtd_ret])}），去年同期基準價為 **\$#{m1[:flip_thresholds][:gld_12m_base_price]}**（距離翻轉門檻 **#{format('%+.1f%%', m1[:flip_thresholds][:gld_dist_to_flip_pct])}**）。
+      - **IEF（7–10 年美債 ETF）** 報 **\$#{m1[:ief_latest]}**，計入息票後的 12 個月總回報為 **#{fmt_signed(m1[:ief_12m_ret])}**（#{cur_month_num} 月單月 #{fmt_signed(m1[:ief_mtd_ret])}），距離去年同期基準價 **\$#{m1[:flip_thresholds][:ief_12m_base_price]}** 為 **#{format('%+.1f%%', m1[:flip_thresholds][:ief_dist_to_flip_pct])}**。
+      - **月頻結論**：目前處於**「#{m1[:monthly_regime][:label]}」**，中長線建議黃金多頭配置為 **#{comp[:recommended_long_pct]}%**。
 
       **2. 實質利率與美元雙重逆風仍處高位**
       - **10 年期 TIPS 實質利率（`DFII10`）** 報 **#{m1[:tips_10y][:latest]}%**（近 1 個月變動 **#{format('%+d', m1[:tips_10y][:chg_1m_bps])} bps**、近 3 個月變動 **#{format('%+d', m1[:tips_10y][:chg_3m_bps])} bps**），遠高於 **2.50%** 的零息資產逆風警戒線；名目 10 年期美債殖利率（`^TNX`）更站上 **#{m1[:nominal_10y][:live_tnx]}%**（隱含 10 年通膨預期 `T10YIE` 為 **#{m1[:nominal_10y][:breakeven_10y]}%**）。
@@ -117,9 +189,9 @@ module ReportGenerator
 
       | 回溯週期 | GLD（實體黃金）回報 | IBIT（比特幣 ETF）回報 | 週頻勝者判定 | 對應權重配置 |
       | --- | --- | --- | --- | --- |
-      | **4 週（20 交易日）** | #{fmt_signed(m1[:weekly_gld_ibit][:ret_4w][:gld])} | #{fmt_signed(m1[:weekly_gld_ibit][:ret_4w][:ibit])} | 雙負（觸發避險） | 現金 33.3% |
-      | **8 週（40 交易日）** | #{fmt_signed(m1[:weekly_gld_ibit][:ret_8w][:gld])} | #{fmt_signed(m1[:weekly_gld_ibit][:ret_8w][:ibit])} | 雙負（觸發避險） | 現金 33.3% |
-      | **12 週（60 交易日）** | #{fmt_signed(m1[:weekly_gld_ibit][:ret_12w][:gld])} | #{fmt_signed(m1[:weekly_gld_ibit][:ret_12w][:ibit])} | 雙負（觸發避險） | 現金 33.3% |
+      | **4 週（20 交易日）** | #{fmt_signed(m1[:weekly_gld_ibit][:ret_4w][:gld])} | #{fmt_signed(m1[:weekly_gld_ibit][:ret_4w][:ibit])} | #{w4_lbl} | #{w4_alloc} |
+      | **8 週（40 交易日）** | #{fmt_signed(m1[:weekly_gld_ibit][:ret_8w][:gld])} | #{fmt_signed(m1[:weekly_gld_ibit][:ret_8w][:ibit])} | #{w8_lbl} | #{w8_alloc} |
+      | **12 週（60 交易日）** | #{fmt_signed(m1[:weekly_gld_ibit][:ret_12w][:gld])} | #{fmt_signed(m1[:weekly_gld_ibit][:ret_12w][:ibit])} | #{w12_lbl} | #{w12_alloc} |
       | **複合總配置** | **GLD #{m1[:weekly_gld_ibit][:allocation][:gld_pct]}%** | **IBIT #{m1[:weekly_gld_ibit][:allocation][:ibit_pct]}%** | — | **現金 #{m1[:weekly_gld_ibit][:allocation][:cash_pct]}%** |
 
       雙重非主權價值儲存資產同步承壓（現貨比特幣報 **\$#{fmt_comma(m1[:weekly_gld_ibit][:btc_latest])}**），印證當前並非單一商品回調，而是高實質利率主導的**跨資產流動性收緊**。
@@ -170,11 +242,11 @@ module ReportGenerator
 
       ---
 
-      ## 六、月底／下月觀察清單（Actionable Checklist for 2027-01）
+      ## 六、下階段觀察清單（Actionable Checklist｜#{next_ym_code}）
 
-      1. **明日（12 月 31 日）月線收盤確認**：GLD 與 IEF 幾乎確定雙負收官，2027 年 1 月月頻宏觀倉位正式維持 **0%（空倉／短期美債）**，下一次月頻重新檢視日為 **2027 年 1 月 29 日**。
+      1. #{checklist_step1_md}
       2. **每週三固定檢查**：追蹤 `GLD` vs. `IBIT` 4/8/12 週動能是否率先由負翻正（通常會早於 12 個月月頻模型 1–2 個月發出左側轉折預警）。
-      3. **每週六固定檢查**：執行 `./run_daily.sh` 拉取最新 CFTC COT 報告，觀察 52 週 COT 指數是否進一步回落至 `< 15` 的極端出清區。
+      3. **每週六固定檢查**：執行 `./run_daily.sh`（或 Windows 執行 `run_daily.bat`）拉取最新 CFTC COT 報告，觀察 52 週 COT 指數是否進一步回落至 `< 15` 的極端出清區。
       4. **金銀比套利解鎖條件**：持續監控 10Y TIPS 是否跌回 `2.50%` 以下及白銀能否築底止跌，一旦滿足定態與宏觀雙重條件，即可啟動高盈虧比「多銀空金」配對。
 
       ---
@@ -296,6 +368,10 @@ module ReportGenerator
             background: rgba(52, 211, 153, 0.12);
             border-color: rgba(52, 211, 153, 0.4);
           }
+          .stance-banner.yellow {
+            background: rgba(250, 204, 21, 0.12);
+            border-color: rgba(250, 204, 21, 0.4);
+          }
           .stance-title { font-size: 19px; font-weight: 800; color: #fff; }
           .stance-sub { font-size: 13.5px; color: #dbe7fb; margin-top: 4px; }
           .kpi-grid {
@@ -390,12 +466,13 @@ module ReportGenerator
             <span class="pill">黃金量化交易模型｜$0/月 自動化研究評論</span>
             <div class="actions">
               <a class="btn" href="../dashboard/index.html">開啟即時互動儀表板</a>
+              <a class="btn" href="./whatsapp_latest.html">📱 WhatsApp 速報圖卡</a>
               <button class="btn" onclick="window.print()">列印 / 另存 PDF</button>
             </div>
           </div>
 
           <header class="hero">
-            <h1>黃金四大模型月頻／週頻量化訊號深度評論（#{ym_label}收官前瞻）</h1>
+            <h1>黃金四大模型月頻／週頻量化訊號深度評論（#{report_period_tag}）</h1>
             <div class="hero-meta">
               數據更新：#{hkt} ｜ 數據源：Yahoo Finance、FRED 公開 CSV、CFTC Socrata 公開 API ｜ 運行成本：$0 / 月
             </div>
@@ -414,7 +491,7 @@ module ReportGenerator
               <div class="kpi">
                 <div class="kpi-label">COMEX 黃金 (GC=F)</div>
                 <div class="kpi-val">$#{format('%.2f', m3[:price])}</div>
-                <div class="kpi-sub">12月 #{fmt_signed(m1[:gc_mtd_ret])}｜距2026峰值 #{m3[:peak_2026][:drawdown_pct]}%</div>
+                <div class="kpi-sub">#{cur_month_num}月 #{fmt_signed(m1[:gc_mtd_ret])}｜距52W峰值 #{m3[:peak_2026][:drawdown_pct]}%</div>
               </div>
               <div class="kpi">
                 <div class="kpi-label">10Y TIPS 實質利率</div>
@@ -485,8 +562,8 @@ module ReportGenerator
           </section>
 
           <section>
-            <h2>一、月頻訊號檢視（明日月底收官定案）</h2>
-            <p>明日即為 <strong>#{ym_label}</strong> 最後交易日。跨資產雙動能模型要求黃金 ETF（GLD）與 7–10 年期美債 ETF（IEF）之 12 個月總回報同時為正方進場做多。目前 GLD 12 個月總回報為 <strong>#{fmt_signed(m1[:gld_12m_ret])}</strong>（需重返 $#{m1[:flip_thresholds][:gld_12m_base_price]}、上漲 #{format('%+.1f%%', m1[:flip_thresholds][:gld_dist_to_flip_pct])} 才能翻正），IEF 12 個月總回報為 <strong>#{fmt_signed(m1[:ief_12m_ret])}</strong>（距翻正門檻 $#{m1[:flip_thresholds][:ief_12m_base_price]} 仍差 #{format('%+.1f%%', m1[:flip_thresholds][:ief_dist_to_flip_pct])}）。月底正式鎖定<strong>狀態四（金債雙跌緊縮）</strong>已無懸念。</p>
+            <h2>一、月頻訊號檢視（#{month_end_sec1_tag}）</h2>
+            <p>跨資產雙動能模型要求黃金 ETF（GLD）與 7–10 年期美債 ETF（IEF）之 12 個月總回報同時為正方進場做多。目前（截至 #{m1[:gld_date]}）GLD 12 個月總回報為 <strong>#{fmt_signed(m1[:gld_12m_ret])}</strong>（去年同期基準 $#{m1[:flip_thresholds][:gld_12m_base_price]}，距翻正門檻 #{format('%+.1f%%', m1[:flip_thresholds][:gld_dist_to_flip_pct])}），IEF 12 個月總回報為 <strong>#{fmt_signed(m1[:ief_12m_ret])}</strong>（距翻正門檻 $#{m1[:flip_thresholds][:ief_12m_base_price]} 為 #{format('%+.1f%%', m1[:flip_thresholds][:ief_dist_to_flip_pct])}）。當前月頻體制為<strong>#{m1[:monthly_regime][:label]}</strong>。</p>
             <div class="callout">
               <strong>宏觀雙逆風確認：</strong>10 年期 TIPS 實質利率報 <strong>#{m1[:tips_10y][:latest]}%</strong>（遠高於 2.50% 警戒線，近 3 個月變動 #{format('%+d', m1[:tips_10y][:chg_3m_bps])} bps），美元指數報 <strong>#{m1[:dxy][:latest]}</strong> 站上 50/200 日均線且位於 52 週第 <strong>#{m1[:dxy][:pct_52w]}%</strong> 高位，持續壓制零息黃金估值。
             </div>
@@ -527,12 +604,12 @@ module ReportGenerator
           </section>
 
           <section>
-            <h2>五、波動率控倉引擎與 2027 年 1 月行動清單</h2>
+            <h2>五、波動率控倉引擎與 #{next_ym_label} 行動清單</h2>
             <p>CBOE 黃金波動率 <strong>GVZ = #{m4[:gvz_latest]}%</strong>（近 1 年第 #{m4[:gvz_pct_1y]} 分位），20 日已實現波動率 <strong>#{m4[:rv20_gc_pct]}%</strong>，14 日 ATR 達 <strong>$#{m4[:atr14_usd]}/盎司（#{m4[:atr14_pct]}%）</strong>。依波動率目標公式，穩健型（15% 目標）倉位上限自動壓縮至 <strong>#{m4[:pos_cap_15_pct]}%</strong>（進取 20% 目標上限為 <strong>#{m4[:pos_cap_20_pct]}%</strong>），波段止損寬度應採 1.5×–2.0× ATR（約 <strong>$#{m4[:stop_1_5_atr].round(0)}–$#{m4[:stop_2_0_atr].round(0)}/oz</strong>）。</p>
             <div class="chart-box">#{svg5}</div>
-            <h3>2027 年 1 月紀律檢查清單</h3>
+            <h3>#{next_ym_label} 紀律檢查清單</h3>
             <ol>
-              <li><strong>明日月底收盤定案</strong>：確認月頻 GLD×IEF 鎖定狀態四，2027 年 1 月中長線維持 0% 多頭／100% 短債收息，下次月檢日為 2027-01-29。</li>
+              <li>#{checklist_step1_html}</li>
               <li><strong>每週三檢視週頻領先訊號</strong>：觀察 GLD 與 IBIT 4 週動能是否率先翻正，作為中長線拐點的領先預警。</li>
               <li><strong>每週六更新 CFTC COT</strong>：留意 52 週 COT 指數是否跌破 15 進入極端籌碼出清區。</li>
               <li><strong>金銀比解鎖條件</strong>：待 10Y TIPS 回落至 2.50% 下方且白銀止跌企穩，再啟動風險平價配對交易。</li>
@@ -547,8 +624,31 @@ module ReportGenerator
       </html>
     HTML
 
-    html_path = File.join(root, "reports/#{date}_黃金四大模型月週訊號研究評論.html")
+    html_filename = "#{date}_黃金四大模型月週訊號研究評論.html"
+    html_path = File.join(root, "reports/#{html_filename}")
     File.write(html_path, html)
+
+    # Permanent latest report redirect (so bookmarks never expire)
+    encoded_target = CGI.escape(html_filename).gsub("+", "%20")
+    latest_redirect = <<~REDIRECT
+      <!DOCTYPE html>
+      <html lang="zh-Hant">
+      <head>
+        <meta charset="UTF-8" />
+        <meta http-equiv="refresh" content="0; url=./#{encoded_target}" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>黃金四大模型最新研究評論（#{date}）</title>
+        <style>
+          body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #070d19; color: #e6edf7; font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif; }
+          a { color: #eab308; font-weight: 700; }
+        </style>
+      </head>
+      <body>
+        <p>正在前往最新黃金量化研究評論（#{date}）……若未自動跳轉，請點擊 <a href="./#{encoded_target}">開啟最新報告</a>。</p>
+      </body>
+      </html>
+    REDIRECT
+    File.write(File.join(root, "reports/latest.html"), latest_redirect)
 
     [md_path, html_path]
   end

@@ -13,6 +13,7 @@ require "open3"
 
 require_relative "svg_charts"
 require_relative "report_generator"
+require_relative "whatsapp_generator"
 
 ROOT = File.expand_path("..", __dir__)
 
@@ -49,16 +50,26 @@ module DataFetcher
     seen = {}
     ts.each_with_index do |t, i|
       c = q.dig("close", i)
-      next if c.nil?
+      next if c.nil? || c.to_f <= 0.0
+      c_f = c.to_f
+      o_raw = q.dig("open", i)
+      h_raw = q.dig("high", i)
+      l_raw = q.dig("low", i)
+      o_f = (!o_raw.nil? && o_raw.to_f > 0.0) ? o_raw.to_f : c_f
+      h_f = (!h_raw.nil? && h_raw.to_f > 0.0) ? h_raw.to_f : [o_f, c_f].max
+      l_f = (!l_raw.nil? && l_raw.to_f > 0.0) ? l_raw.to_f : [o_f, c_f].min
+      h_f = [h_f, o_f, c_f].max
+      l_f = [l_f, o_f, c_f].min
       d = Time.at(t).utc.strftime("%Y-%m-%d")
-      ac = (adj && !adj[i].nil?) ? adj[i].to_f : c.to_f
+      ac_raw = adj ? adj[i] : nil
+      ac = (!ac_raw.nil? && ac_raw.to_f > 0.0) ? ac_raw.to_f : c_f
       row = {
         date: d,
         ts: t,
-        open: (q.dig("open", i) || c).to_f,
-        high: (q.dig("high", i) || c).to_f,
-        low:  (q.dig("low", i) || c).to_f,
-        close: c.to_f,
+        open: o_f,
+        high: h_f,
+        low:  l_f,
+        close: c_f,
         adjclose: ac,
         volume: (q.dig("volume", i) || 0).to_f
       }
@@ -88,15 +99,22 @@ module DataFetcher
     bars = []
     ts.each_with_index do |t, i|
       c = q.dig("close", i)
-      next if c.nil?
+      next if c.nil? || c.to_f <= 0.0
+      c_f = c.to_f
+      o_raw = q.dig("open", i)
+      h_raw = q.dig("high", i)
+      l_raw = q.dig("low", i)
+      o_f = (!o_raw.nil? && o_raw.to_f > 0.0) ? o_raw.to_f : c_f
+      h_f = [(!h_raw.nil? && h_raw.to_f > 0.0) ? h_raw.to_f : c_f, o_f, c_f].max
+      l_f = [(!l_raw.nil? && l_raw.to_f > 0.0) ? l_raw.to_f : c_f, o_f, c_f].min
       bars << {
         ts: t,
         utc: Time.at(t).utc,
         hkt: Time.at(t + 8 * 3600).utc, # HKT = UTC+8
-        open: (q.dig("open", i) || c).to_f,
-        high: (q.dig("high", i) || c).to_f,
-        low:  (q.dig("low", i) || c).to_f,
-        close: c.to_f
+        open: o_f,
+        high: h_f,
+        low:  l_f,
+        close: c_f
       }
     end
     bars
@@ -271,7 +289,7 @@ def run_pipeline
   as_of_hkt  = now_hkt.strftime("%Y-%m-%d %H:%M HKT")
   as_of_utc  = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
 
-  puts "[1/5] Fetching live $0/month market, macro, volatility & positioning data..."
+  puts "[1/6] Fetching live $0/month market, macro, volatility & positioning data..."
   gc   = DataFetcher.yahoo_daily("GC=F", range: "5y")
   si   = DataFetcher.yahoo_daily("SI=F", range: "5y")
   gld  = DataFetcher.yahoo_daily("GLD", range: "5y")
@@ -289,7 +307,7 @@ def run_pipeline
   t10yie   = DataFetcher.fred_csv("T10YIE")
   cot_rows = DataFetcher.cftc_gold_cot(limit: 170)
 
-  puts "[2/5] Computing Four-Model Daily / Weekly / Monthly Quantitative Signals..."
+  puts "[2/6] Computing Four-Model Daily / Weekly / Monthly Quantitative Signals..."
 
   # ================= MODEL 1: MACRO CROSS-ASSET MOMENTUM =================
   gld_12m_ret = QuantMath.return_calendar_months(gld, :adjclose, 12).round(2)
@@ -535,13 +553,12 @@ def run_pipeline
   rsi14_val  = rsi14_arr.last
   gc_latest  = gc.last[:close]
 
-  # Peak drawdown from 2026 high
-  gc_2026 = gc.select { |r| r[:date].start_with?("2026") }
-  peak_row = gc_2026.max_by { |r| r[:high] } || gc.max_by { |r| r[:high] }
+  # Peak drawdown from trailing 52-week (252 trading days) high
+  peak_row = gc.last(252).max_by { |r| r[:high] } || gc.max_by { |r| r[:high] }
   dd_from_peak = ((gc_latest / peak_row[:high] - 1.0) * 100.0).round(2)
 
-  # Classic pivot points from previous completed day
-  prev_day = gc[-2]
+  # Classic pivot points from latest completed bar with valid H-L range
+  prev_day = gc[0..-2].reverse.find { |r| r[:high] > r[:low] } || gc[-2]
   pivot = (prev_day[:high] + prev_day[:low] + prev_day[:close]) / 3.0
   r1 = 2.0 * pivot - prev_day[:low]
   s1 = 2.0 * pivot - prev_day[:high]
@@ -592,11 +609,21 @@ def run_pipeline
       ["RANGE_NEUTRAL", "yellow", 0.0, "區間震盪整理（等待方向突破）"]
     end
 
-  # Calendar warnings (Month-end / Year-end thin liquidity)
+  # Calendar warnings (dynamic month-end / holiday thin liquidity)
   cal_warnings = []
-  days_to_month_end = (Date.new(now_hkt.year, now_hkt.month, -1) - Date.parse(as_of_date)).to_i
-  cal_warnings << "明日（#{Date.new(now_hkt.year, now_hkt.month, -1)}）為月底／年底收官日，月頻模型即將定案，且機構月底再平衡易引發尾盤異動" if days_to_month_end <= 2 && days_to_month_end >= 0
-  cal_warnings << "年末歐美聖誕至新年假期薄市，流動性偏低，慎防假突破掃損，日內倉位宜減半" if now_hkt.month == 12 && now_hkt.day >= 22
+  today_d = Date.parse(as_of_date)
+  month_end_d = Date.new(today_d.year, today_d.month, -1)
+  days_to_month_end = (month_end_d - today_d).to_i
+  period_word = today_d.month == 12 ? "月底／年底" : "月底"
+  if days_to_month_end == 0
+    cal_warnings << "今日（#{month_end_d}）為#{period_word}收官日，月頻模型將於今日收盤定案，機構月底再平衡易引發尾盤異動"
+  elsif days_to_month_end == 1
+    cal_warnings << "明日（#{month_end_d}）為#{period_word}收官日，月頻模型即將定案，機構月底再平衡易引發尾盤異動"
+  elsif days_to_month_end <= 3 && days_to_month_end > 1
+    cal_warnings << "距離#{period_word}收官（#{month_end_d}）尚餘 #{days_to_month_end} 日，留意月頻訊號收盤確認與機構再平衡波動"
+  end
+  is_holiday_thin = (today_d.month == 12 && today_d.day >= 22) || (today_d.month == 1 && today_d.day <= 3)
+  cal_warnings << "年末／新年歐美假期薄市，流動性偏低，慎防假突破掃損，日內倉位宜減半" if is_holiday_thin
   cal_warnings << "每日硬性避險窗口：香港時間 06:00–07:00（美東 17:00 日切展期點差擴闊）及美國一級數據（CPI/NFP/FOMC）前後"
 
   m3_signal = {
@@ -682,6 +709,8 @@ def run_pipeline
   }
 
   # ================= COMPOSITE SIGNAL SYNTHESIS =================
+  dxy_desc = dxy_pct_52w >= 95.0 ? "DXY 逼近／創 52 週新高（#{dxy_latest.round(2)}）" : "DXY 報 #{dxy_latest.round(2)}（52 週第 #{dxy_pct_52w}% 分位）"
+  tips_desc = tips_headwind ? "10Y TIPS 高企 #{tips_latest.round(2)}%" : "10Y TIPS 報 #{tips_latest.round(2)}%"
   composite =
     if monthly_regime[:code] == 4 || (monthly_regime[:code] == 3 && tips_headwind)
       {
@@ -690,7 +719,7 @@ def run_pipeline
         color: "red",
         recommended_long_pct: 0.0,
         max_tactical_cap_pct: (pos_cap_15 * 0.5).round(1), # Halved for holiday/bearish regime
-        headline: "月底月頻確認「金債雙跌」狀態四、DXY 突破 52 週新高且 10Y TIPS 高企 2.87%，中長線維持空倉持現金，短線僅以輕倉順結構防守。"
+        headline: "月頻模型處於「#{monthly_regime[:label].split('｜').first}」、#{dxy_desc}且#{tips_desc}，中長線維持空倉持現金，短線僅以輕倉順結構防守。"
       }
     elsif monthly_regime[:code] == 1 && !tips_headwind
       {
@@ -699,7 +728,7 @@ def run_pipeline
         color: "green",
         recommended_long_pct: pos_cap_15.round(1),
         max_tactical_cap_pct: pos_cap_20.round(1),
-        headline: "金債雙動能共振向上且實質利率溫和，按波動率目標公式動態配置多頭倉位。"
+        headline: "金債雙動能共振向上、#{tips_desc}且#{dxy_desc}，按波動率目標公式動態配置多頭倉位（上限 #{pos_cap_15.round(1)}%）。"
       }
     else
       {
@@ -708,7 +737,7 @@ def run_pipeline
         color: "yellow",
         recommended_long_pct: (pos_cap_15 * 0.5).round(1),
         max_tactical_cap_pct: pos_cap_15.round(1),
-        headline: "跨資產訊號出現分歧，按半倉紀律運作並嚴守 ATR 波動止損。"
+        headline: "跨資產訊號出現分歧（#{tips_desc}，#{dxy_desc}），按半倉紀律運作並嚴守 ATR 波動止損。"
       }
     end
 
@@ -798,7 +827,7 @@ def run_pipeline
     }
   }
 
-  puts "[3/5] Saving verified JSON snapshot & dashboard data..."
+  puts "[3/6] Saving verified JSON snapshot & dashboard data..."
   FileUtils.mkdir_p(File.join(ROOT, "data/history"))
   FileUtils.mkdir_p(File.join(ROOT, "dashboard"))
   FileUtils.mkdir_p(File.join(ROOT, "reports/charts"))
@@ -808,7 +837,7 @@ def run_pipeline
   File.write(File.join(ROOT, "data/history/#{as_of_date}.json"), json_pretty + "\n")
   File.write(File.join(ROOT, "dashboard/data.js"), "// Auto-generated by fetch_and_compute.rb at #{as_of_hkt}\nwindow.GOLD_SIGNALS_DATA = #{JSON.generate(payload)};\n")
 
-  puts "[4/5] Rendering 5 publication-grade SVG charts..."
+  puts "[4/6] Rendering 5 publication-grade SVG charts..."
   charts_dir = File.join(ROOT, "reports/charts")
   File.write(File.join(charts_dir, "01_macro_regime_tips_dxy.svg"), SvgCharts.chart_macro(payload))
   File.write(File.join(charts_dir, "02_gsr_zscore_bands.svg"), SvgCharts.chart_gsr(payload))
@@ -816,8 +845,11 @@ def run_pipeline
   File.write(File.join(charts_dir, "04_intraday_structure_levels.svg"), SvgCharts.chart_structure(payload))
   File.write(File.join(charts_dir, "05_volatility_sizing_regime.svg"), SvgCharts.chart_volatility(payload))
 
-  puts "[5/5] Generating illustrated monthly/weekly research commentary (Markdown + HTML)..."
+  puts "[5/6] Generating illustrated monthly/weekly research commentary (Markdown + HTML + latest redirect)..."
   md_path, html_path = ReportGenerator.generate(payload, ROOT)
+
+  puts "[6/6] Generating mobile-first WhatsApp Channel summary card (HTML/SVG/PNG) & caption..."
+  wa_paths = WhatsappGenerator.generate(payload, ROOT)
 
   puts "\n=== DONE! Verified Live Summary (#{as_of_hkt}) ==="
   puts "Gold (GC=F): $#{m3_signal[:price]} | Silver (SI=F): $#{m2_signal[:si_latest]} | GSR: #{m2_signal[:gsr_latest]} (Z=#{m2_signal[:zscore_1y]})"
@@ -829,6 +861,8 @@ def run_pipeline
   puts "Composite : #{composite[:stance]}"
   puts "Reports   : #{md_path}"
   puts "            #{html_path}"
+  puts "WhatsApp  : #{wa_paths[:txt]}"
+  puts "            #{wa_paths[:png] || wa_paths[:svg]}"
 end
 
 run_pipeline if __FILE__ == $PROGRAM_NAME
