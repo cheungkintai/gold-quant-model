@@ -1,9 +1,9 @@
 {
   "meta": {
     "project": "黃金量化交易模型（$0/月免費訊號與監察系統）",
-    "as_of_date": "2026-12-31",
-    "as_of_hkt": "2026-12-31 11:40 HKT",
-    "as_of_utc": "2026-12-31T03:40:54Z",
+    "as_of_date": "2027-01-01",
+    "as_of_hkt": "2027-01-01 07:00 HKT",
+    "as_of_utc": "2026-12-31T23:00:50Z",
     "cost_tier": "$0 / 月（100% 公開免費數據源）",
     "sources": [
       "Yahoo Finance (GC=F, SI=F, GLD, SLV, IEF, IBIT, BTC-USD, DX-Y.NYB, ^TNX)",
@@ -16,29 +16,29 @@
     "action_code": "DEFENSIVE_SIDELINE",
     "color": "red",
     "recommended_long_pct": 0.0,
-    "max_tactical_cap_pct": 27.8,
-    "headline": "月頻模型處於「狀態四」、DXY 逼近／創 52 週新高（106.97）且10Y TIPS 高企 2.89%，中長線維持空倉持現金，短線僅以輕倉順結構防守。"
+    "max_tactical_cap_pct": 27.6,
+    "headline": "月頻模型處於「狀態四」、DXY 逼近／創 52 週新高（107.45）且10Y TIPS 高企 2.9%，中長線維持空倉持現金，短線僅以輕倉順結構防守。"
   },
   "model1": {
     "model_id": "M1_MACRO_MOMENTUM",
     "name": "宏觀跨資產動能模型",
     "frequency": "月頻主訊號 + 週頻輪動／籌碼確認",
-    "gld_latest": 322.23,
-    "gld_date": "2026-12-30",
-    "ief_latest": 90.54,
-    "ief_date": "2026-12-30",
-    "gld_12m_ret": -19.22,
-    "ief_12m_ret": -2.3,
-    "gld_mtd_ret": -2.99,
-    "ief_mtd_ret": -0.49,
-    "gc_mtd_ret": -2.33,
+    "gld_latest": 326.88,
+    "gld_date": "2026-12-31",
+    "ief_latest": 89.62,
+    "ief_date": "2026-12-31",
+    "gld_12m_ret": -17.52,
+    "ief_12m_ret": -2.97,
+    "gld_mtd_ret": -1.59,
+    "ief_mtd_ret": -1.51,
+    "gc_mtd_ret": -2.1,
     "flip_thresholds": {
-      "gld_12m_base_date": "2025-12-30",
-      "gld_12m_base_price": 398.89,
-      "gld_dist_to_flip_pct": 23.8,
-      "ief_12m_base_date": "2025-12-30",
-      "ief_12m_base_price": 92.67,
-      "ief_dist_to_flip_pct": 2.4
+      "gld_12m_base_date": "2025-12-31",
+      "gld_12m_base_price": 396.31,
+      "gld_dist_to_flip_pct": 21.2,
+      "ief_12m_base_date": "2025-12-31",
+      "ief_12m_base_price": 92.36,
+      "ief_dist_to_flip_pct": 3.1
     },
     "monthly_regime": {
       "code": 4,
@@ -48,44 +48,44 @@
       "score": -1.0
     },
     "tips_10y": {
-      "date": "2026-12-29",
-      "latest": 2.89,
-      "chg_1m_bps": 10,
-      "chg_3m_bps": -4,
+      "date": "2026-12-30",
+      "latest": 2.9,
+      "chg_1m_bps": 12,
+      "chg_3m_bps": 2,
       "headwind_gt_2_5": true
     },
     "nominal_10y": {
-      "fred_date": "2026-12-29",
-      "fred_latest": 5.07,
-      "live_tnx_date": "2026-12-30",
-      "live_tnx": 5.06,
-      "breakeven_10y": 2.16,
-      "breakeven_date": "2026-12-30"
+      "fred_date": "2026-12-30",
+      "fred_latest": 5.06,
+      "live_tnx_date": "2026-12-31",
+      "live_tnx": 5.2,
+      "breakeven_10y": 2.2,
+      "breakeven_date": "2026-12-31"
     },
     "dxy": {
       "date": "2026-12-31",
-      "latest": 106.97,
-      "high_52w": 107.0,
+      "latest": 107.45,
+      "high_52w": 107.45,
       "low_52w": 96.22,
-      "pct_52w": 99.7,
-      "sma50": 104.08,
-      "sma200": 100.98,
+      "pct_52w": 100.0,
+      "sma50": 104.09,
+      "sma200": 100.99,
       "uptrend": true
     },
     "weekly_gld_ibit": {
-      "ibit_latest": 27.3,
-      "btc_latest": 51012,
+      "ibit_latest": 27.86,
+      "btc_latest": 49458,
       "ret_4w": {
         "gld": -2.54,
-        "ibit": -20.15
+        "ibit": -17.38
       },
       "ret_8w": {
-        "gld": -10.9,
-        "ibit": -37.02
+        "gld": -9.01,
+        "ibit": -36.75
       },
       "ret_12w": {
-        "gld": -15.1,
-        "ibit": -43.78
+        "gld": -14.49,
+        "ibit": -42.54
       },
       "allocation": {
         "gld_pct": 0.0,
@@ -114,25 +114,25 @@
     "name": "統計套利與金銀比配對模型",
     "frequency": "日頻檢定 + 週頻再平衡評估",
     "date": "2026-12-31",
-    "gc_latest": 3580.3,
-    "si_latest": 41.81,
-    "gsr_latest": 85.62,
-    "gld_slv_ratio": 8.848,
+    "gc_latest": 3588.9,
+    "si_latest": 42.54,
+    "gsr_latest": 84.37,
+    "gld_slv_ratio": 8.595,
     "mean_1y": 67.55,
-    "std_1y": 9.16,
+    "std_1y": 9.15,
     "min_1y": 44.16,
     "max_1y": 88.42,
-    "zscore_1y": 1.97,
+    "zscore_1y": 1.84,
     "median_5y": 84.13,
-    "pct_5y": 60.6,
-    "vol_gc_60_pct": 26.23,
-    "vol_si_60_pct": 48.66,
-    "risk_parity_silver_per_gold": 0.54,
-    "ou_phi": -0.01695,
-    "ou_half_life_days": 40.9,
+    "pct_5y": 52.0,
+    "vol_gc_60_pct": 26.3,
+    "vol_si_60_pct": 49.44,
+    "risk_parity_silver_per_gold": 0.53,
+    "ou_phi": -0.01785,
+    "ou_half_life_days": 38.8,
     "ou_stationary": true,
-    "gc_1y_ret": -17.53,
-    "si_1y_ret": -40.38,
+    "gc_1y_ret": -17.33,
+    "si_1y_ret": -39.34,
     "max_holding_days": 21,
     "label": "常態區間（無統計偏離優勢）",
     "raw_signal": 0.0,
@@ -144,15 +144,15 @@
     "name": "日內突破與波段結構模型",
     "frequency": "日內 15m 亞盤區間 + 4H/日線結構濾網",
     "date": "2026-12-31",
-    "price": 3580.3,
-    "ema20": 3659.33,
-    "sma50": 3802.38,
-    "sma200": 4251.08,
-    "rsi14": 40.6,
+    "price": 3588.9,
+    "ema20": 3660.15,
+    "sma50": 3802.56,
+    "sma200": 4251.12,
+    "rsi14": 41.3,
     "peak_2026": {
       "date": "2026-01-29",
       "high": 5586.2,
-      "drawdown_pct": -35.91
+      "drawdown_pct": -35.75
     },
     "levels": {
       "r2": 3605.4,
@@ -165,14 +165,13 @@
       "swing_60d_low": 3425.2
     },
     "asian_session": {
-      "date_hkt": "2026-12-31",
+      "date_hkt": "2027-01-01",
       "high": null,
       "low": null,
       "range_usd": null,
       "status": "無近期亞盤 15m 數據"
     },
     "calendar_warnings": [
-      "今日（2026-12-31）為月底／年底收官日，月頻模型將於今日收盤定案，機構月底再平衡易引發尾盤異動",
       "年末／新年歐美假期薄市，流動性偏低，慎防假突破掃損，日內倉位宜減半",
       "每日硬性避險窗口：香港時間 06:00–07:00（美東 17:00 日切展期點差擴闊）及美國一級數據（CPI/NFP/FOMC）前後"
     ],
@@ -185,19 +184,19 @@
     "model_id": "M4_VOLATILITY_ENGINE",
     "name": "波動率與體制控倉引擎",
     "frequency": "每日盤後動態校準倉位上限與止損寬度",
-    "gvz_date": "2026-12-29",
-    "gvz_latest": 27.0,
-    "gvz_pct_1y": 53.6,
-    "rv20_gc_pct": 21.85,
-    "rv60_gc_pct": 26.23,
-    "rv20_gld_pct": 24.7,
-    "effective_vol_pct": 27.0,
-    "pos_cap_15_pct": 55.6,
-    "pos_cap_20_pct": 74.1,
-    "atr14_usd": 88.51,
-    "atr14_pct": 2.47,
-    "stop_1_5_atr": 132.76,
-    "stop_2_0_atr": 177.02,
+    "gvz_date": "2026-12-30",
+    "gvz_latest": 27.18,
+    "gvz_pct_1y": 56.7,
+    "rv20_gc_pct": 22.07,
+    "rv60_gc_pct": 26.3,
+    "rv20_gld_pct": 24.69,
+    "effective_vol_pct": 27.18,
+    "pos_cap_15_pct": 55.2,
+    "pos_cap_20_pct": 73.6,
+    "atr14_usd": 89.12,
+    "atr14_pct": 2.48,
+    "stop_1_5_atr": 133.68,
+    "stop_2_0_atr": 178.24,
     "regime": "高波動警戒（主動踩剎車降速）",
     "status": "HIGH_VOL_BRAKE",
     "color": "red"
@@ -3219,24 +3218,17 @@
       {
         "date": "2026-12-30",
         "gc": 3533.6,
-        "tips": 2.89,
+        "tips": 2.9,
         "dxy": 107.0
       },
       {
         "date": "2026-12-31",
-        "gc": 3580.3,
-        "tips": 2.89,
-        "dxy": 106.97
+        "gc": 3588.9,
+        "tips": 2.9,
+        "dxy": 107.45
       }
     ],
     "gsr_5y": [
-      {
-        "date": "2021-12-30",
-        "gsr": 78.78,
-        "ma252": null,
-        "upper2": null,
-        "lower2": null
-      },
       {
         "date": "2021-12-31",
         "gsr": 78.39,
@@ -4990,9 +4982,9 @@
       {
         "date": "2022-12-29",
         "gsr": 75.84,
-        "ma252": 83.51,
-        "upper2": 94.7,
-        "lower2": 72.32
+        "ma252": null,
+        "upper2": null,
+        "lower2": null
       },
       {
         "date": "2022-12-30",
@@ -12031,10 +12023,10 @@
       },
       {
         "date": "2026-12-31",
-        "gsr": 85.62,
+        "gsr": 84.37,
         "ma252": 67.55,
-        "upper2": 85.88,
-        "lower2": 49.22
+        "upper2": 85.86,
+        "lower2": 49.24
       }
     ],
     "gc_90d": [
@@ -13019,14 +13011,14 @@
       },
       {
         "date": "2026-12-31",
-        "open": 3580.3,
-        "high": 3580.3,
-        "low": 3580.3,
-        "close": 3580.3,
-        "ema20": 3659.33,
-        "sma50": 3802.38,
-        "sma200": 4251.08,
-        "rsi14": 40.6
+        "open": 3588.9,
+        "high": 3588.9,
+        "low": 3588.9,
+        "close": 3588.9,
+        "ema20": 3660.15,
+        "sma50": 3802.56,
+        "sma200": 4251.12,
+        "rsi14": 41.3
       }
     ],
     "vol_1y": [
@@ -14532,15 +14524,15 @@
       },
       {
         "date": "2026-12-30",
-        "gvz": 27.0,
+        "gvz": 27.18,
         "rv20": 21.94,
-        "w15": 55.6
+        "w15": 55.2
       },
       {
         "date": "2026-12-31",
-        "gvz": 27.0,
-        "rv20": 21.85,
-        "w15": 55.6
+        "gvz": 27.18,
+        "rv20": 22.07,
+        "w15": 55.2
       }
     ],
     "cot_3y": [
