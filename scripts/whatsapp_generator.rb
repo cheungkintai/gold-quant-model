@@ -130,9 +130,9 @@ module WhatsappGenerator
 
       💡 *今日紀律*：#{one_line_discipline(data)}
 
-      🔗 互動儀表板：#{DASHBOARD_URL}
-      📄 完整圖文報告：#{LATEST_REPORT_URL}
-      _數據基準：#{hkt}｜$0/月公開數據僅供研究參考，非投資建議_
+      🕒 數據基準：#{hkt}
+
+      ⚠️ *風險及免責聲明*：本內容由公開市場量化模型自動運算生成，僅供教學、量化研究與資訊參考用途，不構成任何投資建議、買賣要約、招攬或收益保證。黃金、白銀及相關衍生品價格波動劇烈，過往模型數據並不代表未來表現，投資者應按自身財務狀況與風險承受能力獨立判斷，並自行承擔一切交易風險。
     TXT
   end
 
@@ -218,7 +218,7 @@ module WhatsappGenerator
           .canvas {
             width: 1080px;
             height: 1350px;
-            padding: 36px 40px 30px;
+            padding: 28px 40px 24px;
             background: radial-gradient(circle at 88% 8%, rgba(234, 179, 8, 0.14), transparent 36%),
                         radial-gradient(circle at 10% 92%, rgba(56, 189, 248, 0.10), transparent 36%),
                         linear-gradient(180deg, #070d19 0%, #0b1426 100%);
@@ -308,13 +308,13 @@ module WhatsappGenerator
           .models-wrap {
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 11px;
           }
           .m-card {
             background: #101b32;
             border: 1.5px solid #213457;
             border-radius: 16px;
-            padding: 16px 22px;
+            padding: 14px 22px;
           }
           .m-top {
             display: flex;
@@ -382,12 +382,13 @@ module WhatsappGenerator
           }
           .discipline strong { color: #38bdf8; }
           .footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 15px;
-            color: #7f95b8;
-            padding-top: 6px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: #8fa5c7;
+            background: rgba(15, 25, 46, 0.72);
+            border: 1px solid #1e2f50;
+            border-radius: 12px;
+            padding: 10px 16px;
           }
           .footer strong { color: #eab308; }
         </style>
@@ -399,7 +400,7 @@ module WhatsappGenerator
               <div class="gold-icon">Au</div>
               <div>
                 <div class="brand-title">黃金四大模型每日速報</div>
-                <div class="brand-sub">Gold Quant Four-Model Signal Card｜$0/月 公開數據</div>
+                <div class="brand-sub">Gold Quant Four-Model Signal Card｜公開市場量化訊號</div>
               </div>
             </div>
             <div class="date-box">
@@ -460,8 +461,7 @@ module WhatsappGenerator
           </div>
 
           <div class="footer">
-            <span>互動看板：<strong>cheungkintai.github.io/gold-quant-model</strong></span>
-            <span>僅供量化研究參考，不構成投資建議</span>
+            <strong>風險及免責聲明：</strong>本圖卡由公開市場量化模型自動運算生成，僅供教學、量化研究與資訊參考用途，不構成任何投資建議、買賣要約、招攬或收益保證。黃金及貴金屬價格波動劇烈，過往表現不代表未來回報，投資者須獨立評估並自行承擔一切風險。
           </div>
         </div>
       </body>
@@ -505,7 +505,7 @@ module WhatsappGenerator
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" style="background:#070d19;font-family:#{font};">
         <rect width="1080" height="1350" fill="#070d19"/>
         <text x="44" y="76" fill="#ffffff" font-size="36" font-weight="900">黃金四大模型每日速報</text>
-        <text x="44" y="112" fill="#93a7c7" font-size="20">#{esc(hkt)} ｜ $0/月 公開量化訊號</text>
+        <text x="44" y="112" fill="#93a7c7" font-size="20">#{esc(hkt)} ｜ 公開市場量化訊號</text>
         <rect x="40" y="140" width="1000" height="255" rx="22" fill="#121e38" stroke="#{c_hex}" stroke-width="3"/>
         <text x="72" y="192" fill="#93a7c7" font-size="20" font-weight="700">COMEX 黃金期貨 (GC=F)</text>
         <text x="72" y="268" fill="#ffffff" font-size="64" font-weight="900">$#{fmt_price(m3[:price])}</text>
@@ -514,8 +514,8 @@ module WhatsappGenerator
         #{cards_svg}
         <rect x="40" y="1115" width="1000" height="135" rx="18" fill="#0f192e" stroke="#38bdf8" stroke-width="2"/>
         <text x="72" y="1162" fill="#38bdf8" font-size="24" font-weight="800">關鍵點位：R1 $#{fmt_price(m3[:levels][:r1], 0)} ｜ Pivot $#{fmt_price(m3[:levels][:pivot], 0)} ｜ S1 $#{fmt_price(m3[:levels][:s1], 0)}</text>
-        <text x="72" y="1212" fill="#e2eeff" font-size="20">詳細互動儀表板：cheungkintai.github.io/gold-quant-model</text>
-        <text x="44" y="1308" fill="#7f95b8" font-size="17">#{date} ｜ 僅供量化研究參考，不構成個別投資建議</text>
+        <text x="72" y="1212" fill="#e2eeff" font-size="18">免責聲明：僅供教學、量化研究與資訊參考用途，不構成任何投資建議、買賣要約或收益保證。</text>
+        <text x="44" y="1308" fill="#7f95b8" font-size="16">#{date} ｜ 貴金屬價格波動劇烈，過往表現不代表未來回報，投資者須獨立評估並自行承擔一切風險。</text>
       </svg>
     SVG
   end
