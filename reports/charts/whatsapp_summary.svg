@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350" style="background:#070d19;font-family:'Noto Sans CJK TC','Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif;">
   <rect width="1080" height="1350" fill="#070d19"/>
   <text x="44" y="76" fill="#ffffff" font-size="36" font-weight="900">黃金四大模型每日速報</text>
-  <text x="44" y="112" fill="#93a7c7" font-size="20">2026-12-31 11:18 HKT ｜ $0/月 公開量化訊號</text>
+  <text x="44" y="112" fill="#93a7c7" font-size="20">2026-12-31 11:40 HKT ｜ 公開市場量化訊號</text>
   <rect x="40" y="140" width="1000" height="255" rx="22" fill="#121e38" stroke="#f87171" stroke-width="3"/>
   <text x="72" y="192" fill="#93a7c7" font-size="20" font-weight="700">COMEX 黃金期貨 (GC=F)</text>
   <text x="72" y="268" fill="#ffffff" font-size="64" font-weight="900">$3,580.30</text>
@@ -37,6 +37,6 @@
 
   <rect x="40" y="1115" width="1000" height="135" rx="18" fill="#0f192e" stroke="#38bdf8" stroke-width="2"/>
   <text x="72" y="1162" fill="#38bdf8" font-size="24" font-weight="800">關鍵點位：R1 $3,570 ｜ Pivot $3,547 ｜ S1 $3,511</text>
-  <text x="72" y="1212" fill="#e2eeff" font-size="20">詳細互動儀表板：cheungkintai.github.io/gold-quant-model</text>
-  <text x="44" y="1308" fill="#7f95b8" font-size="17">2026-12-31 ｜ 僅供量化研究參考，不構成個別投資建議</text>
+  <text x="72" y="1212" fill="#e2eeff" font-size="18">免責聲明：僅供教學、量化研究與資訊參考用途，不構成任何投資建議、買賣要約或收益保證。</text>
+  <text x="44" y="1308" fill="#7f95b8" font-size="16">2026-12-31 ｜ 貴金屬價格波動劇烈，過往表現不代表未來回報，投資者須獨立評估並自行承擔一切風險。</text>
 </svg>
